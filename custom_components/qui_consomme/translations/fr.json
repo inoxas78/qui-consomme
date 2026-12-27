@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Le compteur",
-        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison, solaire et batterie compris.",
+        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison. J'ai proposé le plus probable, vérifiez-le. Avec des panneaux solaires, prenez la consommation de la maison, pas la puissance du réseau.",
         "data": {
           "house_power": "Puissance totale de la maison",
           "battery_power": "Puissance de la batterie (positive en charge)"
@@ -15,7 +15,7 @@
       },
       "measured": {
         "title": "Ce qui est déjà mesuré",
-        "description": "Prises connectées et sous-compteurs, rangés par usage. Laissez vide ce que vous n'avez pas.",
+        "description": "Vos prises et sous-compteurs sont déjà rangés par usage, d'après leur nom : corrigez si besoin. Un appareil ne doit apparaître qu'une fois.\n\nPas encore rangés : {left}",
         "data": {
           "heating": "Chauffage et clim",
           "water_heating": "Eau chaude",
@@ -36,13 +36,24 @@
           "kitchen_presence": "Présence en cuisine",
           "climates": "Climatiseurs",
           "cold_water_flow": "Débit d'eau froide",
-          "oven_temperature": "Température du four",
+          "oven_temperature": "Température du four"
+        },
+        "data_description": {
+          "kitchen_presence": "L'indice le plus utile : il sépare la cuisson de tout le reste.",
+          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir. En litres par minute.",
+          "oven_temperature": "Au-dessus de 60 °C, le four est considéré comme allumé."
+        }
+      },
+      "costs": {
+        "title": "Les coûts",
+        "description": "Facultatif. Sans prix, seuls les kWh sont comptés.",
+        "data": {
           "price": "Prix du kWh (capteur)",
           "fixed_price": "Ou prix fixe du kWh",
           "grid_import_energy": "Compteur d'énergie importée du réseau"
         },
         "data_description": {
-          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir.",
+          "price": "Pour un tarif variable (heures creuses, Tempo...).",
           "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
         }
       },
@@ -60,7 +71,18 @@
         "data_description": {
           "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
         }
+      },
+      "check": {
+        "title": "Vérification",
+        "description": "Voici ce que j'ai compris :\n\n{summary}\n\nVous pourrez tout changer plus tard avec le bouton Configurer."
       }
+    },
+    "error": {
+      "no_value": "Ce capteur ne donne aucune valeur en ce moment.",
+      "not_power": "Ce capteur n'est pas en watts ou en kilowatts.",
+      "same_sensor": "Un capteur est utilisé deux fois : il serait compté en double.",
+      "same_ac": "Cette clim est déjà mesurée en watts dans Chauffage et clim. Gardez l'un des deux.",
+      "hours": "La fin doit être après le début."
     },
     "abort": {
       "single_instance_allowed": "Déjà configuré."
@@ -70,7 +92,7 @@
     "step": {
       "init": {
         "title": "Le compteur",
-        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison, solaire et batterie compris.",
+        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison. J'ai proposé le plus probable, vérifiez-le. Avec des panneaux solaires, prenez la consommation de la maison, pas la puissance du réseau.",
         "data": {
           "house_power": "Puissance totale de la maison",
           "battery_power": "Puissance de la batterie (positive en charge)"
@@ -81,7 +103,7 @@
       },
       "measured": {
         "title": "Ce qui est déjà mesuré",
-        "description": "Prises connectées et sous-compteurs, rangés par usage. Laissez vide ce que vous n'avez pas.",
+        "description": "Vos prises et sous-compteurs sont déjà rangés par usage, d'après leur nom : corrigez si besoin. Un appareil ne doit apparaître qu'une fois.\n\nPas encore rangés : {left}",
         "data": {
           "heating": "Chauffage et clim",
           "water_heating": "Eau chaude",
@@ -102,13 +124,24 @@
           "kitchen_presence": "Présence en cuisine",
           "climates": "Climatiseurs",
           "cold_water_flow": "Débit d'eau froide",
-          "oven_temperature": "Température du four",
+          "oven_temperature": "Température du four"
+        },
+        "data_description": {
+          "kitchen_presence": "L'indice le plus utile : il sépare la cuisson de tout le reste.",
+          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir. En litres par minute.",
+          "oven_temperature": "Au-dessus de 60 °C, le four est considéré comme allumé."
+        }
+      },
+      "costs": {
+        "title": "Les coûts",
+        "description": "Facultatif. Sans prix, seuls les kWh sont comptés.",
+        "data": {
           "price": "Prix du kWh (capteur)",
           "fixed_price": "Ou prix fixe du kWh",
           "grid_import_energy": "Compteur d'énergie importée du réseau"
         },
         "data_description": {
-          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir.",
+          "price": "Pour un tarif variable (heures creuses, Tempo...).",
           "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
         }
       },
@@ -126,7 +159,18 @@
         "data_description": {
           "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
         }
+      },
+      "check": {
+        "title": "Vérification",
+        "description": "Voici ce que j'ai compris :\n\n{summary}\n\nVous pourrez tout changer plus tard avec le bouton Configurer."
       }
+    },
+    "error": {
+      "no_value": "Ce capteur ne donne aucune valeur en ce moment.",
+      "not_power": "Ce capteur n'est pas en watts ou en kilowatts.",
+      "same_sensor": "Un capteur est utilisé deux fois : il serait compté en double.",
+      "same_ac": "Cette clim est déjà mesurée en watts dans Chauffage et clim. Gardez l'un des deux.",
+      "hours": "La fin doit être après le début."
     }
   },
   "entity": {
@@ -249,6 +293,51 @@
     }
   },
   "exceptions": {
+    "sum_house": {
+      "message": "Maison : {name}, {watts} W en ce moment"
+    },
+    "sum_measured": {
+      "message": "Déjà mesuré : {count} capteurs, {watts} W"
+    },
+    "warn_more": {
+      "message": "⚠️ Les appareils mesurés dépassent la maison : un capteur est sans doute en double, ou le compteur n'est pas le bon"
+    },
+    "warn_off": {
+      "message": "⚠️ Sans valeur en ce moment : {names}"
+    },
+    "has_kitchen": {
+      "message": "✓ Cuisine suivie : la cuisson sera bien reconnue"
+    },
+    "no_kitchen": {
+      "message": "Pas de présence en cuisine : je me fierai surtout à vos réponses pour la cuisson"
+    },
+    "has_water": {
+      "message": "✓ Débit d'eau : le lave-vaisselle pourra être reconnu seul"
+    },
+    "no_water": {
+      "message": "Pas de débit d'eau : le lave-vaisselle s'apprendra par vos réponses"
+    },
+    "has_oven": {
+      "message": "✓ Température du four"
+    },
+    "no_oven": {
+      "message": "Pas de température de four"
+    },
+    "has_notify": {
+      "message": "✓ Questions sur votre téléphone"
+    },
+    "no_notify_yet": {
+      "message": "Pas de téléphone : aucune question ne sera envoyée, répondez depuis la carte"
+    },
+    "no_climate": {
+      "message": "Pas de clim indiquée : si vous en avez une, ajoutez-la, sinon elle passera pour un appareil inconnu"
+    },
+    "has_price": {
+      "message": "✓ Coûts calculés"
+    },
+    "no_price": {
+      "message": "Pas de prix : seulement les kWh"
+    },
     "not_loaded": {
       "message": "Qui Consomme n'est pas chargé."
     },

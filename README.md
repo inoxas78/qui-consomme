@@ -23,6 +23,8 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 3. **Settings → Devices & services → Add integration → Qui Consomme**.
 4. On a dashboard, add the cards **Qui Consomme** and **Qui Consomme: draws**.
 
+The setup is a six-screen questionnaire, already filled in from the names of your sensors: meter, measured appliances, clues, costs, questions, then a check. It refuses a sensor used twice or without a value, lists the plugs it could not sort, and tells you what is missing. Change anything later with **Configure**.
+
 The only required sensor is the total power of the house, solar and battery included. It works best when updated every 1 to 5 seconds (a clamp meter such as a Shelly EM).
 
 | Optional clue | What it brings |
@@ -78,6 +80,8 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 2. Téléchargez **Qui Consomme**, puis redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → Qui Consomme**.
 4. Sur un tableau de bord, ajoutez les cartes **Qui Consomme** et **Qui Consomme: draws**.
+
+L'installation est un questionnaire en six écrans, déjà rempli d'après le nom de vos capteurs : compteur, appareils mesurés, indices, coûts, questions, puis vérification. Il refuse un capteur utilisé deux fois ou sans valeur, liste les prises qu'il n'a pas su ranger et dit ce qui manque. Tout se change ensuite avec **Configurer**.
 
 Seule la puissance totale de la maison est obligatoire (solaire et batterie compris), idéalement mise à jour toutes les 1 à 5 secondes. Les autres capteurs rendent les devinettes plus sûres : prises connectées, présence en cuisine, clims, débit d'eau froide, température du four, prix et compteur d'import.
 

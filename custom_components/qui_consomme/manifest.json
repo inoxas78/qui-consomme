@@ -2,6 +2,7 @@
   "domain": "qui_consomme",
   "name": "Qui Consomme",
   "after_dependencies": ["mobile_app"],
+  "categories": ["energy"],
   "codeowners": ["@inoxas78"],
   "config_flow": true,
   "dependencies": ["http", "frontend", "recorder"],
@@ -11,5 +12,5 @@
   "issue_tracker": "https://github.com/inoxas78/qui-consomme/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

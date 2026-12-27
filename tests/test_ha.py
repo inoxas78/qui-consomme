@@ -84,19 +84,58 @@ async def test_test_question_is_not_learnt(hass, hub):
     assert sent and not hub.engine.learner.samples
 
 
-async def test_flow(hass):
-    hass.states.async_set("sensor.house", "300", {"device_class": "power"})
+def sensor(hass, entity, value, name, unit="W", cls="power"):
+    hass.states.async_set(entity, value, {"unit_of_measurement": unit, "device_class": cls, "friendly_name": name})
+
+
+def suggested(form, key):
+    return next(k.description.get("suggested_value") for k in form["data_schema"].schema if k == key)
+
+
+async def test_setup_questionnaire(hass):
+    sensor(hass, "sensor.house", "1500", "House consumption")
+    sensor(hass, "sensor.a", "300", "Washing machine")
+    sensor(hass, "sensor.b", "5", "Mystery plug")
+    configure = hass.config_entries.flow.async_configure
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert suggested(r, "house_power") == "sensor.house"
     with patch("custom_components.qui_consomme.async_setup", return_value=True), patch("custom_components.qui_consomme.async_setup_entry", return_value=True):
-        for data in ({"house_power": "sensor.house"}, {}, {"fixed_price": 0.2}, {"ask_from": 8, "ask_to": 22, "ask_max": 3}):
-            assert r["type"] is FlowResultType.FORM
-            r = await hass.config_entries.flow.async_configure(r["flow_id"], data)
+        r = await configure(r["flow_id"], {"house_power": "sensor.gone"})
+        assert r["errors"] == {"house_power": "no_value"}
+        r = await configure(r["flow_id"], {"house_power": "sensor.house"})
+        assert r["step_id"] == "measured" and suggested(r, "laundry") == ["sensor.a"] and r["description_placeholders"]["left"] == "Mystery plug"
+        r = await configure(r["flow_id"], {"laundry": ["sensor.a"], "cooking": ["sensor.a"]})
+        assert "same_sensor" in r["errors"].values()
+        r = await configure(r["flow_id"], {"laundry": ["sensor.a", "sensor.house"]})
+        assert r["errors"] == {"laundry": "same_sensor"}
+        r = await configure(r["flow_id"], {"laundry": ["sensor.a"]})
+        r = await configure(r["flow_id"], {"cold_water_flow": "sensor.gone"})
+        assert r["errors"] == {"cold_water_flow": "no_value"}
+        r = await configure(r["flow_id"], {})
+        r = await configure(r["flow_id"], {"fixed_price": 0.2})
+        r = await configure(r["flow_id"], {"ask_from": 22, "ask_to": 8, "ask_max": 3})
+        assert r["errors"] == {"ask_to": "hours"}
+        r = await configure(r["flow_id"], {"ask_from": 8, "ask_to": 22, "ask_max": 3})
+        assert r["step_id"] == "check" and r["last_step"]
+        summary = r["description_placeholders"]["summary"]
+        assert "1500 W" in summary and "1 sensors, 300 W" in summary and "⚠️" not in summary
+        r = await configure(r["flow_id"], {})
         assert r["type"] is FlowResultType.CREATE_ENTRY
-        assert r["options"] == {"house_power": "sensor.house", "fixed_price": 0.2, "ask_from": 8, "ask_to": 22, "ask_max": 3}
+        assert r["options"] == {"house_power": "sensor.house", "laundry": ["sensor.a"], "fixed_price": 0.2, "ask_from": 8, "ask_to": 22, "ask_max": 3}
         o = await hass.config_entries.options.async_init(r["result"].entry_id)
-        for data in ({"house_power": "sensor.house"}, {}, {}, {"ask_from": 8, "ask_to": 22, "ask_max": 0}):
+        assert o["step_id"] == "init" and suggested(o, "house_power") == "sensor.house"
+        for data in ({"house_power": "sensor.house"}, {}, {}, {}, {"ask_from": 8, "ask_to": 22, "ask_max": 0}, {}):
             o = await hass.config_entries.options.async_configure(o["flow_id"], data)
         assert o["type"] is FlowResultType.CREATE_ENTRY and "fixed_price" not in o["data"]
+
+
+async def test_check_warns_about_double_counting(hass):
+    sensor(hass, "sensor.house", "200", "House consumption")
+    sensor(hass, "sensor.a", "2000", "Oven")
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    for data in ({"house_power": "sensor.house"}, {"cooking": ["sensor.a"]}, {}, {}, {"ask_from": 7, "ask_to": 23, "ask_max": 5}):
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], data)
+    assert "⚠️" in r["description_placeholders"]["summary"]
 
 
 async def test_late_answer_corrects_the_right_hour(hass, freezer, hub):

@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "The meter",
-        "description": "Only one sensor is required: what the whole house uses, solar and battery included.",
+        "description": "Only one sensor is required: what the whole house uses. The likeliest one is proposed, please check it. With solar panels, choose the house consumption, not the grid power.",
         "data": {
           "house_power": "Total house power",
           "battery_power": "Battery power (positive when charging)"
@@ -15,7 +15,7 @@
       },
       "measured": {
         "title": "What is already measured",
-        "description": "Smart plugs and sub-meters, sorted by use. Leave empty what you don't have.",
+        "description": "Your plugs and sub-meters are already sorted by use, from their names: correct them if needed. An appliance must appear only once.\n\nNot sorted yet: {left}",
         "data": {
           "heating": "Heating & cooling",
           "water_heating": "Hot water",
@@ -36,13 +36,24 @@
           "kitchen_presence": "Kitchen presence",
           "climates": "Air conditioners",
           "cold_water_flow": "Cold water flow",
-          "oven_temperature": "Oven temperature",
+          "oven_temperature": "Oven temperature"
+        },
+        "data_description": {
+          "kitchen_presence": "The most useful clue: it tells cooking from everything else.",
+          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up. In litres per minute.",
+          "oven_temperature": "Above 60 °C the oven is considered on."
+        }
+      },
+      "costs": {
+        "title": "The costs",
+        "description": "Optional. Without a price, only kWh are counted.",
+        "data": {
           "price": "Price per kWh (sensor)",
           "fixed_price": "Or fixed price per kWh",
           "grid_import_energy": "Grid import energy meter"
         },
         "data_description": {
-          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up.",
+          "price": "For a variable tariff.",
           "grid_import_energy": "When set, costs follow what you really buy from the grid."
         }
       },
@@ -60,7 +71,18 @@
         "data_description": {
           "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
         }
+      },
+      "check": {
+        "title": "Check",
+        "description": "Here is what I understood:\n\n{summary}\n\nYou can change everything later with the Configure button."
       }
+    },
+    "error": {
+      "no_value": "This sensor gives no value right now.",
+      "not_power": "This sensor is not in watts or kilowatts.",
+      "same_sensor": "A sensor is used twice: it would be counted double.",
+      "same_ac": "This air conditioner is already measured in watts under Heating & cooling. Keep only one.",
+      "hours": "The end must come after the start."
     },
     "abort": {
       "single_instance_allowed": "Already configured."
@@ -70,7 +92,7 @@
     "step": {
       "init": {
         "title": "The meter",
-        "description": "Only one sensor is required: what the whole house uses, solar and battery included.",
+        "description": "Only one sensor is required: what the whole house uses. The likeliest one is proposed, please check it. With solar panels, choose the house consumption, not the grid power.",
         "data": {
           "house_power": "Total house power",
           "battery_power": "Battery power (positive when charging)"
@@ -81,7 +103,7 @@
       },
       "measured": {
         "title": "What is already measured",
-        "description": "Smart plugs and sub-meters, sorted by use. Leave empty what you don't have.",
+        "description": "Your plugs and sub-meters are already sorted by use, from their names: correct them if needed. An appliance must appear only once.\n\nNot sorted yet: {left}",
         "data": {
           "heating": "Heating & cooling",
           "water_heating": "Hot water",
@@ -102,13 +124,24 @@
           "kitchen_presence": "Kitchen presence",
           "climates": "Air conditioners",
           "cold_water_flow": "Cold water flow",
-          "oven_temperature": "Oven temperature",
+          "oven_temperature": "Oven temperature"
+        },
+        "data_description": {
+          "kitchen_presence": "The most useful clue: it tells cooking from everything else.",
+          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up. In litres per minute.",
+          "oven_temperature": "Above 60 °C the oven is considered on."
+        }
+      },
+      "costs": {
+        "title": "The costs",
+        "description": "Optional. Without a price, only kWh are counted.",
+        "data": {
           "price": "Price per kWh (sensor)",
           "fixed_price": "Or fixed price per kWh",
           "grid_import_energy": "Grid import energy meter"
         },
         "data_description": {
-          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up.",
+          "price": "For a variable tariff.",
           "grid_import_energy": "When set, costs follow what you really buy from the grid."
         }
       },
@@ -126,7 +159,18 @@
         "data_description": {
           "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
         }
+      },
+      "check": {
+        "title": "Check",
+        "description": "Here is what I understood:\n\n{summary}\n\nYou can change everything later with the Configure button."
       }
+    },
+    "error": {
+      "no_value": "This sensor gives no value right now.",
+      "not_power": "This sensor is not in watts or kilowatts.",
+      "same_sensor": "A sensor is used twice: it would be counted double.",
+      "same_ac": "This air conditioner is already measured in watts under Heating & cooling. Keep only one.",
+      "hours": "The end must come after the start."
     }
   },
   "entity": {
@@ -249,6 +293,51 @@
     }
   },
   "exceptions": {
+    "sum_house": {
+      "message": "House: {name}, {watts} W right now"
+    },
+    "sum_measured": {
+      "message": "Already measured: {count} sensors, {watts} W"
+    },
+    "warn_more": {
+      "message": "⚠️ The measured appliances exceed the house: a sensor is probably counted twice, or the meter is not the right one"
+    },
+    "warn_off": {
+      "message": "⚠️ No value right now: {names}"
+    },
+    "has_kitchen": {
+      "message": "✓ Kitchen watched: cooking will be well recognised"
+    },
+    "no_kitchen": {
+      "message": "No kitchen presence: cooking will rely mostly on your answers"
+    },
+    "has_water": {
+      "message": "✓ Water flow: the dishwasher can be recognised alone"
+    },
+    "no_water": {
+      "message": "No water flow: the dishwasher will be learnt from your answers"
+    },
+    "has_oven": {
+      "message": "✓ Oven temperature"
+    },
+    "no_oven": {
+      "message": "No oven temperature"
+    },
+    "has_notify": {
+      "message": "✓ Questions on your phone"
+    },
+    "no_notify_yet": {
+      "message": "No phone: no question will be sent, answer from the card"
+    },
+    "no_climate": {
+      "message": "No air conditioner given: if you have one, add it, or it will look like an unknown appliance"
+    },
+    "has_price": {
+      "message": "✓ Costs computed"
+    },
+    "no_price": {
+      "message": "No price: only kWh"
+    },
     "not_loaded": {
       "message": "Qui Consomme is not loaded."
     },
