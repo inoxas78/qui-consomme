@@ -1,0 +1,304 @@
+{
+  "title": "Qui Consomme",
+  "config": {
+    "step": {
+      "user": {
+        "title": "The meter",
+        "description": "Only one sensor is required: what the whole house uses, solar and battery included.",
+        "data": {
+          "house_power": "Total house power",
+          "battery_power": "Battery power (positive when charging)"
+        },
+        "data_description": {
+          "house_power": "The more often it updates the better: 1 to 5 seconds is ideal."
+        }
+      },
+      "measured": {
+        "title": "What is already measured",
+        "description": "Smart plugs and sub-meters, sorted by use. Leave empty what you don't have.",
+        "data": {
+          "heating": "Heating & cooling",
+          "water_heating": "Hot water",
+          "cooking": "Cooking",
+          "laundry": "Laundry & dishes",
+          "cooling": "Fridges & dehumidifiers",
+          "multimedia": "TV & office",
+          "lighting": "Lighting",
+          "standby": "Always on",
+          "car": "Car",
+          "ac_energy_meters": "Air conditioner energy meters (kWh)"
+        }
+      },
+      "clues": {
+        "title": "The clues",
+        "description": "Each clue makes the guesses safer and saves questions.",
+        "data": {
+          "kitchen_presence": "Kitchen presence",
+          "climates": "Air conditioners",
+          "cold_water_flow": "Cold water flow",
+          "oven_temperature": "Oven temperature",
+          "price": "Price per kWh (sensor)",
+          "fixed_price": "Or fixed price per kWh",
+          "grid_import_energy": "Grid import energy meter"
+        },
+        "data_description": {
+          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up.",
+          "grid_import_energy": "When set, costs follow what you really buy from the grid."
+        }
+      },
+      "questions": {
+        "title": "The questions",
+        "description": "When a big draw stays unexplained, a notification asks you what is running. Your answers train the algorithm.",
+        "data": {
+          "notify": "Phones to ask",
+          "person": "Only ask when this person is home",
+          "ask_from": "From (hour)",
+          "ask_to": "Until (hour)",
+          "ask_max": "Questions per day at most",
+          "custom_appliances": "Your own appliances"
+        },
+        "data_description": {
+          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "The meter",
+        "description": "Only one sensor is required: what the whole house uses, solar and battery included.",
+        "data": {
+          "house_power": "Total house power",
+          "battery_power": "Battery power (positive when charging)"
+        },
+        "data_description": {
+          "house_power": "The more often it updates the better: 1 to 5 seconds is ideal."
+        }
+      },
+      "measured": {
+        "title": "What is already measured",
+        "description": "Smart plugs and sub-meters, sorted by use. Leave empty what you don't have.",
+        "data": {
+          "heating": "Heating & cooling",
+          "water_heating": "Hot water",
+          "cooking": "Cooking",
+          "laundry": "Laundry & dishes",
+          "cooling": "Fridges & dehumidifiers",
+          "multimedia": "TV & office",
+          "lighting": "Lighting",
+          "standby": "Always on",
+          "car": "Car",
+          "ac_energy_meters": "Air conditioner energy meters (kWh)"
+        }
+      },
+      "clues": {
+        "title": "The clues",
+        "description": "Each clue makes the guesses safer and saves questions.",
+        "data": {
+          "kitchen_presence": "Kitchen presence",
+          "climates": "Air conditioners",
+          "cold_water_flow": "Cold water flow",
+          "oven_temperature": "Oven temperature",
+          "price": "Price per kWh (sensor)",
+          "fixed_price": "Or fixed price per kWh",
+          "grid_import_energy": "Grid import energy meter"
+        },
+        "data_description": {
+          "cold_water_flow": "Used to recognise the dishwasher by the way it fills up.",
+          "grid_import_energy": "When set, costs follow what you really buy from the grid."
+        }
+      },
+      "questions": {
+        "title": "The questions",
+        "description": "When a big draw stays unexplained, a notification asks you what is running. Your answers train the algorithm.",
+        "data": {
+          "notify": "Phones to ask",
+          "person": "Only ask when this person is home",
+          "ask_from": "From (hour)",
+          "ask_to": "Until (hour)",
+          "ask_max": "Questions per day at most",
+          "custom_appliances": "Your own appliances"
+        },
+        "data_description": {
+          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_energy": {
+        "name": "Heating & cooling"
+      },
+      "water_heating_energy": {
+        "name": "Hot water"
+      },
+      "cooking_energy": {
+        "name": "Cooking"
+      },
+      "laundry_energy": {
+        "name": "Laundry & dishes"
+      },
+      "cooling_energy": {
+        "name": "Fridges & dehumidifiers"
+      },
+      "multimedia_energy": {
+        "name": "TV & office"
+      },
+      "lighting_energy": {
+        "name": "Lighting"
+      },
+      "standby_energy": {
+        "name": "Always on"
+      },
+      "car_energy": {
+        "name": "Car"
+      },
+      "other_energy": {
+        "name": "Other"
+      },
+      "heating_cost": {
+        "name": "Heating & cooling cost"
+      },
+      "water_heating_cost": {
+        "name": "Hot water cost"
+      },
+      "cooking_cost": {
+        "name": "Cooking cost"
+      },
+      "laundry_cost": {
+        "name": "Laundry & dishes cost"
+      },
+      "cooling_cost": {
+        "name": "Fridges & dehumidifiers cost"
+      },
+      "multimedia_cost": {
+        "name": "TV & office cost"
+      },
+      "lighting_cost": {
+        "name": "Lighting cost"
+      },
+      "standby_cost": {
+        "name": "Always on cost"
+      },
+      "car_cost": {
+        "name": "Car cost"
+      },
+      "other_cost": {
+        "name": "Other cost"
+      },
+      "battery_cost": {
+        "name": "Battery charging cost"
+      },
+      "live": {
+        "name": "Right now"
+      },
+      "calls": {
+        "name": "Draws to identify"
+      },
+      "accuracy": {
+        "name": "Share of right guesses"
+      }
+    },
+    "select": {
+      "answer": {
+        "name": "What is running?"
+      }
+    },
+    "switch": {
+      "questions": {
+        "name": "Ask questions"
+      }
+    }
+  },
+  "selector": {
+    "names": {
+      "options": {
+        "heating": "Heating & cooling",
+        "water_heating": "Hot water",
+        "cooking": "Cooking",
+        "laundry": "Laundry & dishes",
+        "cooling": "Fridges & dehumidifiers",
+        "multimedia": "TV & office",
+        "lighting": "Lighting",
+        "standby": "Always on",
+        "car": "Car",
+        "other": "Other",
+        "hob": "Hob",
+        "oven": "Oven",
+        "microwave": "Microwave",
+        "kettle": "Kettle or coffee",
+        "raclette": "Raclette or grill",
+        "small_kitchen": "Air fryer or small appliance",
+        "dishwasher": "Dishwasher",
+        "washing_machine": "Washing machine",
+        "dryer": "Tumble dryer",
+        "climate": "Air conditioner or heat pump",
+        "space_heater": "Space heater",
+        "hair_dryer": "Hair dryer or iron",
+        "vacuum": "Vacuum cleaner",
+        "tool": "Power tool",
+        "water_heater": "Water heater",
+        "several": "Several at once",
+        "unknown": "I don't know"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Qui Consomme is not loaded."
+    },
+    "no_notify": {
+      "message": "No phone is selected in the options."
+    },
+    "no_question": {
+      "message": "No question is waiting."
+    },
+    "unknown_appliance": {
+      "message": "Unknown appliance: {appliance}"
+    },
+    "question_title": {
+      "message": "What is running?"
+    },
+    "question_test": {
+      "message": "Test: what is running?"
+    },
+    "question_body": {
+      "message": "About {watts} W since {time}. My guess: {guess}."
+    }
+  },
+  "services": {
+    "answer": {
+      "name": "Answer",
+      "description": "Says which appliance caused a draw, even an old one.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "ID of the draw, given by the \"Draws to identify\" sensor."
+        },
+        "appliance": {
+          "name": "Appliance",
+          "description": "Key of the appliance, such as dishwasher, or the name of one of your own."
+        }
+      }
+    },
+    "clear_answer": {
+      "name": "Clear an answer",
+      "description": "Forgets an answer given by mistake.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "ID of the draw, given by the \"Draws to identify\" sensor."
+        }
+      }
+    },
+    "test_question": {
+      "name": "Send a test question",
+      "description": "The answer is not learnt."
+    }
+  }
+}

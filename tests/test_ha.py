@@ -1,0 +1,128 @@
+"""Inside Home Assistant: setup, question, answer, options."""
+
+from unittest.mock import patch
+
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
+
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
+
+from custom_components.qui_consomme.const import DOMAIN
+from custom_components.qui_consomme.hub import number
+
+OPTIONS = {"house_power": "sensor.house", "kitchen_presence": "binary_sensor.kitchen", "notify": ["mobile_app_phone"],
+           "person": "person.me", "ask_from": 0, "ask_to": 24, "ask_max": 5, "fixed_price": 0.2, "custom_appliances": ["Four à poterie=other"]}
+
+
+@pytest.fixture
+async def hub(recorder_mock, hass):
+    hass.states.async_set("sensor.house", "300", {"unit_of_measurement": "W", "device_class": "power"})
+    hass.states.async_set("binary_sensor.kitchen", "off")
+    hass.states.async_set("person.me", "home")
+    entry = MockConfigEntry(domain=DOMAIN, options=OPTIONS)
+    entry.add_to_hass(hass)
+    with patch("custom_components.qui_consomme.add_extra_js_url"):
+        assert await async_setup_component(hass, "http", {})
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    yield entry.runtime_data
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def run(hass, freezer, seconds, watts):
+    for i in range(seconds // 10):
+        freezer.tick(10)
+        hass.states.async_set("sensor.house", str(watts + i % 3), {"unit_of_measurement": "W"})
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+
+
+async def test_question_answer_learning(hass, freezer, hub):
+    sent = async_mock_service(hass, "notify", "mobile_app_phone")
+    await run(hass, freezer, 900, 300)
+    assert int(hass.states.get("sensor.qui_consomme_right_now").state) == pytest.approx(300, abs=3)
+    await run(hass, freezer, 200, 3300)
+    assert len(sent) == 1
+    actions = sent[0].data["data"]["actions"]
+    assert len(actions) <= 10 and actions[2]["action"].endswith("|unknown")
+    ident = hub.question["id"]
+    hass.bus.async_fire("mobile_app_notification_action", {"action": f"QC|{ident}|Four à poterie"})
+    await hass.async_block_till_done()
+    assert hass.states.get("select.qui_consomme_what_is_running").state == "Four à poterie"
+    await run(hass, freezer, 400, 300)
+    calls = hass.states.get("sensor.qui_consomme_draws_to_identify")
+    assert calls.state == "0" and calls.attributes["calls"][0]["answer"] == "Four à poterie"
+    assert calls.attributes["learning"]["answers"] == 1
+    await hass.services.async_call(DOMAIN, "clear_answer", {"id": ident}, blocking=True)
+    assert hub.engine.learner.report()["answers"] == 0
+
+
+async def test_no_question_when_away_or_paused(hass, freezer, hub):
+    sent = async_mock_service(hass, "notify", "mobile_app_phone")
+    hass.states.async_set("person.me", "not_home")
+    await run(hass, freezer, 900, 300)
+    await run(hass, freezer, 200, 3300)
+    assert not sent
+
+
+async def test_foreign_actions_and_unknown_appliances(hass, hub):
+    for a in ("REPLY", "QC|abc|hob", "QC|1|<script>", None):
+        hass.bus.async_fire("mobile_app_notification_action", {"action": a})
+    await hass.async_block_till_done()
+    with pytest.raises(Exception, match="nope"):
+        await hass.services.async_call(DOMAIN, "answer", {"id": 1, "appliance": "nope"}, blocking=True)
+
+
+async def test_test_question_is_not_learnt(hass, hub):
+    sent = async_mock_service(hass, "notify", "mobile_app_phone")
+    await hass.services.async_call(DOMAIN, "test_question", {}, blocking=True)
+    await hub.async_answer(hub.question["id"], "hob")
+    assert sent and not hub.engine.learner.samples
+
+
+async def test_flow(hass):
+    hass.states.async_set("sensor.house", "300", {"device_class": "power"})
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    with patch("custom_components.qui_consomme.async_setup", return_value=True), patch("custom_components.qui_consomme.async_setup_entry", return_value=True):
+        for data in ({"house_power": "sensor.house"}, {}, {"fixed_price": 0.2}, {"ask_from": 8, "ask_to": 22, "ask_max": 3}):
+            assert r["type"] is FlowResultType.FORM
+            r = await hass.config_entries.flow.async_configure(r["flow_id"], data)
+        assert r["type"] is FlowResultType.CREATE_ENTRY
+        assert r["options"] == {"house_power": "sensor.house", "fixed_price": 0.2, "ask_from": 8, "ask_to": 22, "ask_max": 3}
+        o = await hass.config_entries.options.async_init(r["result"].entry_id)
+        for data in ({"house_power": "sensor.house"}, {}, {}, {"ask_from": 8, "ask_to": 22, "ask_max": 0}):
+            o = await hass.config_entries.options.async_configure(o["flow_id"], data)
+        assert o["type"] is FlowResultType.CREATE_ENTRY and "fixed_price" not in o["data"]
+
+
+async def test_late_answer_corrects_the_right_hour(hass, freezer, hub):
+    await run(hass, freezer, 900, 300)
+    await run(hass, freezer, 600, 3300)
+    await run(hass, freezer, 700, 300)
+    call = hub.engine.calls[-1]
+    assert call["category"] == "other"
+    done = []
+    old = "sensor.qui_consomme_other"
+    with (
+        patch("custom_components.qui_consomme.hub.statistics_during_period", return_value={old: [{"change": 0.2}, {"change": 0.1}]}),
+        patch("homeassistant.components.recorder.Recorder.async_adjust_statistics", side_effect=lambda i, t, v, u: done.append((i, round(v, 3)))),
+    ):
+        change = hub.engine.answer(call["id"], "dryer", "laundry")
+        await hub._correct(change)
+    # only 0.3 kWh was recorded there: never move more
+    assert done == [(old, -0.3), ("sensor.qui_consomme_laundry_dishes", 0.3)]
+    assert call["category"] == "laundry"
+
+
+def test_units(hass=None):
+    from homeassistant.core import State
+
+    def n(v, u):
+        return number(State("sensor.x", v, {"unit_of_measurement": u}))
+
+    assert n("1.5", "kW") == 1500 and n("250", "Wh") == 0.25 and n("16.5", "c€/kWh") == pytest.approx(0.165)
+    assert n("0.2", "€/kWh") == 0.2 and n("0.12", "m³/h") == pytest.approx(2) and n("unavailable", "W") is None and n("nan", "W") is None

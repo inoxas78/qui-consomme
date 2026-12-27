@@ -1,0 +1,304 @@
+{
+  "title": "Qui Consomme",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Le compteur",
+        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison, solaire et batterie compris.",
+        "data": {
+          "house_power": "Puissance totale de la maison",
+          "battery_power": "Puissance de la batterie (positive en charge)"
+        },
+        "data_description": {
+          "house_power": "Plus il se met à jour souvent, mieux c'est : 1 à 5 secondes est idéal."
+        }
+      },
+      "measured": {
+        "title": "Ce qui est déjà mesuré",
+        "description": "Prises connectées et sous-compteurs, rangés par usage. Laissez vide ce que vous n'avez pas.",
+        "data": {
+          "heating": "Chauffage et clim",
+          "water_heating": "Eau chaude",
+          "cooking": "Cuisson",
+          "laundry": "Lavage",
+          "cooling": "Froid et déshumidificateurs",
+          "multimedia": "TV et bureau",
+          "lighting": "Éclairage",
+          "standby": "Veilles et permanents",
+          "car": "Voiture",
+          "ac_energy_meters": "Compteurs d'énergie des clims (kWh)"
+        }
+      },
+      "clues": {
+        "title": "Les indices",
+        "description": "Chaque indice rend les devinettes plus sûres et évite des questions.",
+        "data": {
+          "kitchen_presence": "Présence en cuisine",
+          "climates": "Climatiseurs",
+          "cold_water_flow": "Débit d'eau froide",
+          "oven_temperature": "Température du four",
+          "price": "Prix du kWh (capteur)",
+          "fixed_price": "Ou prix fixe du kWh",
+          "grid_import_energy": "Compteur d'énergie importée du réseau"
+        },
+        "data_description": {
+          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir.",
+          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
+        }
+      },
+      "questions": {
+        "title": "Les questions",
+        "description": "Quand un gros appel reste inexpliqué, une notification vous demande ce qui tourne. Vos réponses entraînent l'algorithme.",
+        "data": {
+          "notify": "Téléphones à qui demander",
+          "person": "Ne demander que si cette personne est là",
+          "ask_from": "À partir de (heure)",
+          "ask_to": "Jusqu'à (heure)",
+          "ask_max": "Questions par jour au maximum",
+          "custom_appliances": "Vos appareils"
+        },
+        "data_description": {
+          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Le compteur",
+        "description": "Un seul capteur est obligatoire : ce que consomme toute la maison, solaire et batterie compris.",
+        "data": {
+          "house_power": "Puissance totale de la maison",
+          "battery_power": "Puissance de la batterie (positive en charge)"
+        },
+        "data_description": {
+          "house_power": "Plus il se met à jour souvent, mieux c'est : 1 à 5 secondes est idéal."
+        }
+      },
+      "measured": {
+        "title": "Ce qui est déjà mesuré",
+        "description": "Prises connectées et sous-compteurs, rangés par usage. Laissez vide ce que vous n'avez pas.",
+        "data": {
+          "heating": "Chauffage et clim",
+          "water_heating": "Eau chaude",
+          "cooking": "Cuisson",
+          "laundry": "Lavage",
+          "cooling": "Froid et déshumidificateurs",
+          "multimedia": "TV et bureau",
+          "lighting": "Éclairage",
+          "standby": "Veilles et permanents",
+          "car": "Voiture",
+          "ac_energy_meters": "Compteurs d'énergie des clims (kWh)"
+        }
+      },
+      "clues": {
+        "title": "Les indices",
+        "description": "Chaque indice rend les devinettes plus sûres et évite des questions.",
+        "data": {
+          "kitchen_presence": "Présence en cuisine",
+          "climates": "Climatiseurs",
+          "cold_water_flow": "Débit d'eau froide",
+          "oven_temperature": "Température du four",
+          "price": "Prix du kWh (capteur)",
+          "fixed_price": "Ou prix fixe du kWh",
+          "grid_import_energy": "Compteur d'énergie importée du réseau"
+        },
+        "data_description": {
+          "cold_water_flow": "Sert à reconnaître le lave-vaisselle à sa façon de se remplir.",
+          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
+        }
+      },
+      "questions": {
+        "title": "Les questions",
+        "description": "Quand un gros appel reste inexpliqué, une notification vous demande ce qui tourne. Vos réponses entraînent l'algorithme.",
+        "data": {
+          "notify": "Téléphones à qui demander",
+          "person": "Ne demander que si cette personne est là",
+          "ask_from": "À partir de (heure)",
+          "ask_to": "Jusqu'à (heure)",
+          "ask_max": "Questions par jour au maximum",
+          "custom_appliances": "Vos appareils"
+        },
+        "data_description": {
+          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_energy": {
+        "name": "Chauffage et clim"
+      },
+      "water_heating_energy": {
+        "name": "Eau chaude"
+      },
+      "cooking_energy": {
+        "name": "Cuisson"
+      },
+      "laundry_energy": {
+        "name": "Lavage"
+      },
+      "cooling_energy": {
+        "name": "Froid et déshumidificateurs"
+      },
+      "multimedia_energy": {
+        "name": "TV et bureau"
+      },
+      "lighting_energy": {
+        "name": "Éclairage"
+      },
+      "standby_energy": {
+        "name": "Veilles et permanents"
+      },
+      "car_energy": {
+        "name": "Voiture"
+      },
+      "other_energy": {
+        "name": "Autres"
+      },
+      "heating_cost": {
+        "name": "Chauffage et clim coût"
+      },
+      "water_heating_cost": {
+        "name": "Eau chaude coût"
+      },
+      "cooking_cost": {
+        "name": "Cuisson coût"
+      },
+      "laundry_cost": {
+        "name": "Lavage coût"
+      },
+      "cooling_cost": {
+        "name": "Froid et déshumidificateurs coût"
+      },
+      "multimedia_cost": {
+        "name": "TV et bureau coût"
+      },
+      "lighting_cost": {
+        "name": "Éclairage coût"
+      },
+      "standby_cost": {
+        "name": "Veilles et permanents coût"
+      },
+      "car_cost": {
+        "name": "Voiture coût"
+      },
+      "other_cost": {
+        "name": "Autres coût"
+      },
+      "battery_cost": {
+        "name": "Recharge de la batterie coût"
+      },
+      "live": {
+        "name": "En ce moment"
+      },
+      "calls": {
+        "name": "Appels à préciser"
+      },
+      "accuracy": {
+        "name": "Taux de bonnes réponses"
+      }
+    },
+    "select": {
+      "answer": {
+        "name": "Qu'est-ce qui tourne ?"
+      }
+    },
+    "switch": {
+      "questions": {
+        "name": "Poser des questions"
+      }
+    }
+  },
+  "selector": {
+    "names": {
+      "options": {
+        "heating": "Chauffage et clim",
+        "water_heating": "Eau chaude",
+        "cooking": "Cuisson",
+        "laundry": "Lavage",
+        "cooling": "Froid et déshumidificateurs",
+        "multimedia": "TV et bureau",
+        "lighting": "Éclairage",
+        "standby": "Veilles et permanents",
+        "car": "Voiture",
+        "other": "Autres",
+        "hob": "Plaque de cuisson",
+        "oven": "Four",
+        "microwave": "Micro-ondes",
+        "kettle": "Bouilloire ou café",
+        "raclette": "Raclette ou gril",
+        "small_kitchen": "Airfryer ou petit électroménager",
+        "dishwasher": "Lave-vaisselle",
+        "washing_machine": "Lave-linge",
+        "dryer": "Sèche-linge",
+        "climate": "Clim ou pompe à chaleur",
+        "space_heater": "Chauffage d'appoint",
+        "hair_dryer": "Sèche-cheveux ou fer",
+        "vacuum": "Aspirateur",
+        "tool": "Outil",
+        "water_heater": "Chauffe-eau",
+        "several": "Plusieurs appareils à la fois",
+        "unknown": "Je ne sais pas"
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Qui Consomme n'est pas chargé."
+    },
+    "no_notify": {
+      "message": "Aucun téléphone n'est choisi dans les options."
+    },
+    "no_question": {
+      "message": "Aucune question n'est en attente."
+    },
+    "unknown_appliance": {
+      "message": "Appareil inconnu : {appliance}"
+    },
+    "question_title": {
+      "message": "Qu'est-ce qui tourne ?"
+    },
+    "question_test": {
+      "message": "Essai : qu'est-ce qui tourne ?"
+    },
+    "question_body": {
+      "message": "Environ {watts} W depuis {time}. Je dirais : {guess}."
+    }
+  },
+  "services": {
+    "answer": {
+      "name": "Répondre",
+      "description": "Dit quel appareil a causé un appel, même ancien.",
+      "fields": {
+        "id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l'appel, donné par le capteur « Appels à préciser »."
+        },
+        "appliance": {
+          "name": "Appareil",
+          "description": "Clé de l'appareil, par exemple dishwasher, ou nom d'un de vos appareils."
+        }
+      }
+    },
+    "clear_answer": {
+      "name": "Effacer une réponse",
+      "description": "Oublie une réponse donnée par erreur.",
+      "fields": {
+        "id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l'appel, donné par le capteur « Appels à préciser »."
+        }
+      }
+    },
+    "test_question": {
+      "name": "Envoyer une question d'essai",
+      "description": "La réponse n'est pas apprise."
+    }
+  }
+}
