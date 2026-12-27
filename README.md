@@ -25,6 +25,14 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 
 The setup is a six-screen questionnaire, already filled in from the names of your sensors: meter, measured appliances, clues, costs, questions, then a check. It refuses a sensor used twice or without a value, lists the plugs it could not sort, and tells you what is missing. Change anything later with **Configure**.
 
+<table><tr valign="top">
+<td><b>1. The meter</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-1.png" width="260" alt="The meter"><br><br><b>3. The clues</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-3.png" width="260" alt="The clues"></td>
+<td><b>2. What is already measured</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-2.png" width="260" alt="What is already measured"></td>
+<td><b>4. The costs</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-4.png" width="260" alt="The costs"><br><br><b>5. The questions</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-5.png" width="260" alt="The questions"><br><br><b>6. Check</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-en-6.png" width="260" alt="Check"></td>
+</tr></table>
+
+<sub>Screens from a test home with made-up sensors.</sub>
+
 The only required sensor is the total power of the house, solar and battery included. It works best when updated every 1 to 5 seconds (a clamp meter such as a Shelly EM).
 
 | Optional clue | What it brings |
@@ -82,6 +90,14 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 4. Sur un tableau de bord, ajoutez les cartes **Qui Consomme** et **Qui Consomme: draws**.
 
 L'installation est un questionnaire en six écrans, déjà rempli d'après le nom de vos capteurs : compteur, appareils mesurés, indices, coûts, questions, puis vérification. Il refuse un capteur utilisé deux fois ou sans valeur, liste les prises qu'il n'a pas su ranger et dit ce qui manque. Tout se change ensuite avec **Configurer**.
+
+<table><tr valign="top">
+<td><b>1. Le compteur</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-1.png" width="260" alt="Le compteur"><br><br><b>3. Les indices</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-3.png" width="260" alt="Les indices"></td>
+<td><b>2. Ce qui est déjà mesuré</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-2.png" width="260" alt="Ce qui est déjà mesuré"></td>
+<td><b>4. Les coûts</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-4.png" width="260" alt="Les coûts"><br><br><b>5. Les questions</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-5.png" width="260" alt="Les questions"><br><br><b>6. Vérification</b><br><img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/setup-fr-6.png" width="260" alt="Vérification"></td>
+</tr></table>
+
+<sub>Captures d'une maison de test, avec des capteurs inventés.</sub>
 
 Seule la puissance totale de la maison est obligatoire (solaire et batterie compris), idéalement mise à jour toutes les 1 à 5 secondes. Les autres capteurs rendent les devinettes plus sûres : prises connectées, présence en cuisine, clims, débit d'eau froide, température du four, prix et compteur d'import.
 
