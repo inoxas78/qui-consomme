@@ -343,6 +343,16 @@ class Hub:
             if ids[cat, "cost"] and cost:
                 rec.async_adjust_statistics(ids[cat, "cost"], start, sign * cost, self.hass.config.currency)
 
+    def inputs(self) -> list[dict]:
+        """Every entity the analysis reads, and what for: the network card draws exactly this."""
+        c, out = self.conf, []
+        for key, use in ((CONF_POWER, "total"), (CONF_IMPORT, "total"), (CONF_BATTERY, "total"), (CONF_PRICE, "total"),
+                         *((cat, cat) for cat in MEASURED), (CONF_AC_METERS, "heating"), (CONF_CLIMATES, "heating"),
+                         (CONF_KITCHEN, "cooking"), (CONF_OVEN, "cooking"), (CONF_WATER, "laundry")):
+            found = c.get(key) or []
+            out += [{"e": e, "k": key if key not in MEASURED else "measured", "u": use} for e in ([found] if isinstance(found, str) else found)]
+        return out
+
     # -- showing ------------------------------------------------------------
     def calls(self) -> list[dict]:
         out = [

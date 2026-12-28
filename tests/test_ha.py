@@ -179,6 +179,9 @@ async def test_the_card_knows_the_chosen_sensors(recorder_mock, hass):
     await hass.async_block_till_done()
     a = hass.states.get("sensor.qui_consomme_right_now").attributes
     assert a["sources"] == {"heating": ["sensor.heater"]} and a["meters"] == ["sensor.ac_energy"]
+    # the network card draws every entity the analysis reads, and nothing else
+    assert [(x["e"], x["u"]) for x in a["inputs"]] == [("sensor.house", "total"), ("sensor.heater", "heating"), ("sensor.ac_energy", "heating")]
+    assert a["phones"] == [] and a["slow"] == {} and a["answers"] == 0
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 

@@ -10,7 +10,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import QuiConsommeEntry
-from .const import CATEGORIES, CONF_AC_METERS, DOMAIN, MEASURED
+from .const import CATEGORIES, CONF_AC_METERS, CONF_NOTIFY, DOMAIN, MEASURED
 from .entity import Base
 from .hub import Hub
 
@@ -81,7 +81,7 @@ class Live(Base, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _attr_suggested_display_precision = 0
-    _unrecorded_attributes = frozenset({"watts", "names", "entities", "sources", "meters", "integration", "currency"})
+    _unrecorded_attributes = frozenset({"watts", "names", "entities", "sources", "meters", "inputs", "slow", "phones", "asking", "answers", "integration", "currency"})
 
     def __init__(self, hub: Hub) -> None:
         super().__init__(hub, "live")
@@ -102,6 +102,12 @@ class Live(Base, SensorEntity):
             # what the card opens on a click: the sensors chosen for each use
             "sources": {c: list(self.hub.conf[c]) for c in MEASURED if self.hub.conf.get(c)},
             "meters": list(self.hub.conf.get(CONF_AC_METERS) or []),
+            # what the network card draws
+            "inputs": self.hub.inputs(),
+            "slow": {e: q["delay"] for e, q in self.hub.engine.slow.items() if q["n"] >= 2},
+            "phones": [n.removeprefix("notify.") for n in self.hub.conf.get(CONF_NOTIFY) or []],
+            "asking": self.hub.asking,
+            "answers": self.hub.engine.learner.report()["answers"],
         }
 
 

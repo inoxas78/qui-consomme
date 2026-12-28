@@ -2,11 +2,17 @@
 const COL = { water_heating: ["#257de0", "#338ced", "mdi:water-boiler"], heating: ["#f47230", "#e76624", "mdi:heat-pump"], cooling: ["#00b894", "#00a888", "mdi:fridge"], lighting: ["#f2a600", "#d28e05", "mdi:lightbulb"], cooking: ["#ee7fac", "#e24d8b", "mdi:stove"], laundry: ["#008a17", "#0aac23", "mdi:washing-machine"], multimedia: ["#6a4ce2", "#9887ef", "mdi:television"], car: ["#ec4647", "#eb6263", "mdi:car-electric"], standby: ["#6f7b88", "#8894a1", "mdi:power-sleep"], other: ["#b9bec4", "#565c63", "mdi:dots-horizontal"] };
 const IDS = Object.keys(COL);
 const TXT = {
-  fr: { day: "Jour", week: "Semaine", month: "Mois", today: "Aujourd'hui", yesterday: "Hier", prev: "Période précédente", next: "Période suivante", none: "Aucune donnée pour cette période.", now: "En ce moment", hours: "Heure par heure", days: "Jour par jour", hint: "kWh, touchez une barre pour le détail", load: "Chargement…", miss: "Installez et configurez l'intégration Qui Consomme.", draws: "Appel par appel", intro: "Chaque gros appel de courant d'au moins 2 minutes. Votre réponse fait foi, corrige les totaux et entraîne l'algorithme.", todo: "À préciser", done: "Répondus", all: "Tous", guess: "Mon idée", you: "Vous", choose: "Choisir…", clear: "Effacer ma réponse", empty: "Rien à préciser.", right: "de bonnes réponses", ans: "réponses apprises", auto: "exemples appris seuls", sure: "sûr à", judged: "sur les {n} dernières, jugées avant d'apprendre",
+  fr: {
+    net: { title: "Réseau du calcul", brain: "Cerveau", center: "Recentrer", all: "{n} sources lues, toutes répondent", mute: "sans réponse : {m} sur {n} sources", late: "{n} en retard", stop: "calcul arrêté", nov: "muet", yes: "oui", no: "non", there: "présence", away: "personne", ago: "il y a {x}", change: "dernier changement", slow: "Parle environ {n} min après le compteur : l'application en tient compte.", hub: "Intégration Home Assistant par laquelle passent ces appareils.", bridge: "Passerelle : les appareils reliés ici passent par elle.", core: "Lit ses {n} sources toutes les 10 secondes et répartit la consommation par usage.", brand: "Marque", model: "Modèle", area: "Pièce", integ: "Intégration", via: "Passe par", linked: "Reliés ici", member: "Fait partie de ce groupe", phoneOn: "questions actives", phoneOff: "questions coupées", phone: "Reçoit une question quand un gros appel reste inexpliqué.", learn: "Apprentissage", learnt: "{n} réponses", learnd: "Vos réponses servent à reconnaître les prochains appels.", none: "Aucun téléphone", nonev: "à choisir", noned: "Aucune question ne peut partir : choisissez un téléphone dans Configurer.", legend: "Un point qui file : une mesure arrive. Trait épais : beaucoup de watts. Rouge : muet. Horloge : capteur lent.", total: "Énergie et prix",
+      role: { house_power: "Consommation totale : la base de tout le calcul", grid_import_energy: "Compteur d'import : base des coûts", battery_power: "Charge et décharge de la batterie", price: "Prix du kWh", measured: "Mesure directe", ac_energy_meters: "Compteur d'énergie de la clim", climates: "Clim en marche ou non", kitchen_presence: "Quelqu'un en cuisine : confirme la cuisson", oven_temperature: "Température du four : confirme la cuisson", cold_water_flow: "Débit d'eau : reconnaît le lave-vaisselle" } },
+    day: "Jour", week: "Semaine", month: "Mois", today: "Aujourd'hui", yesterday: "Hier", prev: "Période précédente", next: "Période suivante", none: "Aucune donnée pour cette période.", now: "En ce moment", hours: "Heure par heure", days: "Jour par jour", hint: "kWh, touchez une barre pour le détail", load: "Chargement…", miss: "Installez et configurez l'intégration Qui Consomme.", draws: "Appel par appel", intro: "Chaque gros appel de courant d'au moins 2 minutes. Votre réponse fait foi, corrige les totaux et entraîne l'algorithme.", todo: "À préciser", done: "Répondus", all: "Tous", guess: "Mon idée", you: "Vous", choose: "Choisir…", clear: "Effacer ma réponse", empty: "Rien à préciser.", right: "de bonnes réponses", ans: "réponses apprises", auto: "exemples appris seuls", sure: "sûr à", judged: "sur les {n} dernières, jugées avant d'apprendre",
     proof: { water: "reconnu à son remplissage d'eau", oven: "le four est chaud", kitchen: "quelqu'un en cuisine", climate: "les clims tournent, démarrage progressif", plug: "retard d'une prise mesurée", late: "relevé tardif d'un appareil mesuré" }, guessed: "d'après la forme de l'appel",
     detail: "Lecture du détail…", nodetail: "Détail indisponible pour cette période.", measured: "mesuré", estimated: "estimé", nohist: "mesuré, sans historique", nowW: "en ce moment", novalue: "sans valeur", idle: "{n} autres à l'arrêt", idle1: "1 autre à l'arrêt", more: "Voir les {n} autres", running: "en cours", toname: "Gros appels à préciser", yours: "votre réponse", some: "dont {n} selon vous", one: "1 appel", many: "{n} appels",
     rest: { heating: "Chauffage non mesuré", water_heating: "Eau chaude non mesurée", cooking: "Cuisson non détaillée", laundry: "Lavage non détaillé", cooling: "Frigo et petits moteurs, non mesurés", multimedia: "Non mesuré", lighting: "Éclairage non mesuré", standby: "Fond jamais éteint : box, réseau, veilles…", car: "Non mesuré", other: "Non identifié" } },
-  en: { day: "Day", week: "Week", month: "Month", today: "Today", yesterday: "Yesterday", prev: "Previous period", next: "Next period", none: "No data for this period.", now: "Right now", hours: "Hour by hour", days: "Day by day", hint: "kWh, touch a bar for details", load: "Loading…", miss: "Install and set up the Qui Consomme integration.", draws: "Draw by draw", intro: "Every big draw of at least 2 minutes. Your answer is final, corrects the totals and trains the algorithm.", todo: "To identify", done: "Answered", all: "All", guess: "My guess", you: "You", choose: "Choose…", clear: "Clear my answer", empty: "Nothing to identify.", right: "right guesses", ans: "answers learnt", auto: "examples learnt alone", sure: "sure at", judged: "over the last {n}, judged before learning",
+  en: {
+    net: { title: "Analysis network", brain: "Brain", center: "Center", all: "{n} sources read, all answering", mute: "no answer: {m} of {n} sources", late: "{n} late", stop: "analysis stopped", nov: "silent", yes: "yes", no: "no", there: "someone", away: "nobody", ago: "{x} ago", change: "last change", slow: "Speaks about {n} min after the meter: this is taken into account.", hub: "Home Assistant integration these devices go through.", bridge: "Gateway: the devices linked here go through it.", core: "Reads its {n} sources every 10 seconds and splits the consumption between uses.", brand: "Brand", model: "Model", area: "Area", integ: "Integration", via: "Goes through", linked: "Linked here", member: "Member of this group", phoneOn: "questions on", phoneOff: "questions off", phone: "Gets a question when a big draw stays unexplained.", learn: "Learning", learnt: "{n} answers", learnd: "Your answers help to recognise the next draws.", none: "No phone", nonev: "to be chosen", noned: "No question can be sent: choose a phone in Configure.", legend: "A moving dot: a reading comes in. Thick line: many watts. Red: silent. Clock: slow sensor.", total: "Energy and price",
+      role: { house_power: "Total consumption: the base of everything", grid_import_energy: "Import meter: base of the costs", battery_power: "Battery charge and discharge", price: "Price per kWh", measured: "Direct measure", ac_energy_meters: "Air conditioner energy meter", climates: "Air conditioner running or not", kitchen_presence: "Someone in the kitchen: confirms cooking", oven_temperature: "Oven temperature: confirms cooking", cold_water_flow: "Water flow: recognises the dishwasher" } },
+    day: "Day", week: "Week", month: "Month", today: "Today", yesterday: "Yesterday", prev: "Previous period", next: "Next period", none: "No data for this period.", now: "Right now", hours: "Hour by hour", days: "Day by day", hint: "kWh, touch a bar for details", load: "Loading…", miss: "Install and set up the Qui Consomme integration.", draws: "Draw by draw", intro: "Every big draw of at least 2 minutes. Your answer is final, corrects the totals and trains the algorithm.", todo: "To identify", done: "Answered", all: "All", guess: "My guess", you: "You", choose: "Choose…", clear: "Clear my answer", empty: "Nothing to identify.", right: "right guesses", ans: "answers learnt", auto: "examples learnt alone", sure: "sure at", judged: "over the last {n}, judged before learning",
     proof: { water: "recognised by its water filling", oven: "the oven is hot", kitchen: "someone in the kitchen", climate: "air conditioning running, smooth start", plug: "delay of a measured plug", late: "late reading of a measured appliance" }, guessed: "from the shape of the draw",
     detail: "Reading the details…", nodetail: "No details for this period.", measured: "measured", estimated: "estimated", nohist: "measured, no history", nowW: "right now", novalue: "no value", idle: "{n} others idle", idle1: "1 other idle", more: "Show {n} more", running: "running", toname: "Big draws to identify", yours: "your answer", some: "{n} from your answers", one: "1 draw", many: "{n} draws",
     rest: { heating: "Heating, not measured", water_heating: "Hot water, not measured", cooking: "Cooking, no details", laundry: "Laundry, no details", cooling: "Fridge and small motors, not measured", multimedia: "Not measured", lighting: "Lighting, not measured", standby: "Always on: router, network, standby…", car: "Not measured", other: "Unidentified" } },
@@ -241,11 +247,210 @@ class Draws extends Base {
   }
 }
 
+const NET_ICON = { house_power: "mdi:home-lightning-bolt", grid_import_energy: "mdi:transmission-tower", battery_power: "mdi:home-battery", price: "mdi:cash-clock", ac_energy_meters: "mdi:air-conditioner", climates: "mdi:air-conditioner", kitchen_presence: "mdi:motion-sensor", oven_temperature: "mdi:stove", cold_water_flow: "mdi:water-pump" };
+const NET_CSS = `ha-card{padding:0;overflow:hidden;display:flex;flex-direction:column;height:var(--qc-height,calc(100vh - 90px));height:var(--qc-height,calc(100dvh - 90px));min-height:440px}.t{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:16px 18px 10px}h2{font-size:18px;font-weight:650;margin:0}.t p{margin:2px 0 0;font-size:13px;color:var(--secondary-text-color)}.t button{font-size:13px;background:var(--secondary-background-color);border-radius:10px;padding:8px 12px}.z{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.m{position:absolute;left:0;top:0;transform-origin:0 0;width:0;height:0}.m svg{position:absolute;overflow:visible;width:1px;height:1px;pointer-events:none}.n{position:absolute;width:0;height:0;cursor:pointer}.n i{position:absolute;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--card-background-color,#fff);border:2px solid var(--c);color:var(--c);transform:translate(-50%,-50%);transition:box-shadow .3s}.n.c i{background:var(--primary-color);border-color:var(--primary-color);color:#fff}.n.p i{background:var(--c);color:var(--card-background-color,#fff)}.n.x i{border:2px dashed var(--error-color,#db4437);color:var(--error-color,#db4437)}.n.f i{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}.n u{position:absolute;display:none;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--warning-color,#ffa600);color:#000;--mdc-icon-size:13px;text-decoration:none}.n.w u{display:grid}.n span{position:absolute;transform:translate(-50%,0);text-align:center;font-size:calc(12px * var(--f,1));line-height:1.25;width:max-content;max-width:calc(118px * max(1,var(--f,1)));color:var(--primary-text-color);text-shadow:0 0 3px var(--card-background-color,#fff),0 0 3px var(--card-background-color,#fff)}.n small{display:block;font-size:.9em;color:var(--secondary-text-color);font-variant-numeric:tabular-nums}.n.s,.n:hover{z-index:3}.sel .n:not(.v){opacity:.22}.sel line:not(.v){opacity:.08}line{stroke-linecap:round;transition:opacity .2s}.i{position:absolute;right:14px;bottom:14px;width:min(300px,calc(100% - 28px));box-sizing:border-box;background:var(--card-background-color,#fff);border:1px solid var(--divider-color);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-size:13px;line-height:1.45;max-height:75%;overflow:auto;cursor:default;touch-action:auto}.i[hidden]{display:none}.i h3{margin:0 28px 6px 0;font-size:16px;font-weight:650}.i p{margin:0 0 8px;color:var(--secondary-text-color)}.i dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}.i dt{color:var(--secondary-text-color)}.i dd{margin:0;text-align:right;overflow-wrap:anywhere}.i .k{position:absolute;right:8px;top:8px;width:34px;height:34px}.i .e{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border-top:1px solid var(--divider-color);padding:8px 0}.i .e small{grid-column:1/-1;color:var(--secondary-text-color);overflow-wrap:anywhere}.g{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 18px 14px;font-size:12px;color:var(--secondary-text-color)}`;
+
+/* Draws what the analysis really reads (attribute "inputs"), linked as the device registry says. */
+class Network extends Base {
+  getCardSize() { return 14; }
+  getGridOptions() { return { columns: "full" }; }
+  set hass(h) {
+    const first = !this._h; this._h = h;
+    if (first) {
+      this.attachShadow({ mode: "open" }).innerHTML = `<style>${BASE_CSS}${NET_CSS}</style><ha-card><div class=t><div><h2></h2><p id=r></p></div><button id=rc></button></div><div class=z id=z><div class=m id=m><svg><g id=s></g><g id=q></g></svg><div id=d></div></div><div class=i id=i hidden></div></div><div class=g id=g></div></ha-card>`;
+      this.$ = (i) => this.shadowRoot.getElementById(i); this.V = { x: 0, y: 0, k: 1 }; this.controls();
+      this.shadowRoot.querySelector("h2").textContent = this.t.net.title; this.$("rc").textContent = this.t.net.center;
+    }
+    const s = this.find("inputs"), k = !!h.themes?.darkMode;
+    if (!s) { this.$("r").textContent = this.t.miss; return; }
+    this.S = s; const A = s.attributes, sig = JSON.stringify([A.inputs, A.slow, A.phones, A.asking, A.answers, k, Object.keys(h.entities || {}).length]);
+    if (sig !== this.sig) { this.sig = sig; this.k = k; this.build(); }
+    for (const e in this.E) { const a = this.E[e].s, b = h.states[e]; if (a !== b) { this.E[e].s = b; if (a && b && a.last_updated !== b.last_updated) this.pulse(e); this.value(this.E[e].n); } }
+    this.head();
+  }
+  connectedCallback() {
+    this._t = setInterval(() => this.S && this.head(), 5000); this._o = new ResizeObserver(() => this.size());
+    setTimeout(() => this.$ && this.isConnected && this._o.observe(this.$("z")), 0);
+  }
+  disconnectedCallback() { clearInterval(this._t); this._o?.disconnect(); cancelAnimationFrame(this._a); this._a = 0; }
+  size() {
+    const z = this.$("z"), W = z.clientWidth, H = z.clientHeight; if (!this.N || !W || !H) return;
+    // first known size, or a rotated screen: lay everything out again
+    if (!this.q || Math.abs(Math.log(W / H / this.q)) > 0.3) { this.q = W / H; this.moved = false; for (const n of this.N.values()) n.x = n.y = undefined; this.layout(); this.paint(); } else if (!this.moved) this.fit();
+  }
+  tint(u) { return COL[u] ? this.col(u) : u === "total" ? (this.k ? "#22b8dc" : "#0284a8") : this.k ? "#aab4c0" : "#5b6470"; }
+  mute(e) { const s = this._h.states[e]; return !s || s.state === "unavailable" || s.state === "unknown"; }
+  text(e) {
+    const s = this._h.states[e], t = this.t.net; if (this.mute(e)) return t.nov;
+    if (e.startsWith("binary_sensor.")) return ["motion", "occupancy", "presence"].includes(s.attributes.device_class) ? (s.state === "on" ? t.there : t.away) : s.state === "on" ? t.yes : t.no;
+    const x = parseFloat(s.state), u = s.attributes.unit_of_measurement;
+    return isNaN(x) ? this._h.formatEntityState?.(s) || s.state : x.toLocaleString(this.lang, { maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 }) + (u ? " " + u : "");
+  }
+  age(e) {
+    const s = this._h.states[e]; if (!s) return "";
+    const d = Math.max(0, (Date.now() - new Date(s.last_updated)) / 1000);
+    return this.t.net.ago.replace("{x}", d < 60 ? Math.round(d) + " s" : d < 3600 ? Math.round(d / 60) + " min" : d < 86400 ? Math.round(d / 3600) + " h" : Math.round(d / 86400) + (this.t === TXT.fr ? " j" : " d"));
+  }
+  hub(p) { return this._h.localize?.(`component.${p}.title`) || p.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()); }
+  build() {
+    const h = this._h, A = this.S.attributes, t = this.t.net, N = new Map(), L = new Map(); this.E = {};
+    const node = (id, o) => { if (!N.has(id)) N.set(id, { id, e: [], ...o }); return N.get(id); };
+    const link = (a, b, u, o) => { const k = a + ">" + b; if (!L.has(k)) L.set(k, { a, b, u, ...o }); };
+    const router = (v) => node("d:" + v.id, { n: v.name_by_user || v.name, t: "p", u: "hub", ic: "mdi:router-wireless", r: 25, dev: v });
+    node("C", { n: t.brain, t: "c", u: "total", ic: "mdi:brain", r: 40 });
+    const put = (e, x, small) => {
+      const g = h.entities?.[e], d = g && h.devices?.[g.device_id], pf = g?.platform, s = h.states[e], v = d?.via_device_id && h.devices[d.via_device_id];
+      const id = d ? "d:" + d.id : "e:" + e, calc = !d && ["template", "group", "min_max", undefined].includes(pf);
+      const n = node(id, { n: d ? d.name_by_user || d.name || e : s?.attributes.friendly_name || e, t: "a", u: x.u, ic: NET_ICON[x.k] || COL[x.u]?.[2] || "mdi:chip", r: small ? 15 : 21, dev: d, pf });
+      if (n.e.some((q) => q.e === e)) return id;
+      n.e.push({ e, k: x.k, u: x.u, r: x.r || t.role[x.k] });
+      let up = null;
+      if (v) up = router(v).id; else if (!calc) up = node("i:" + pf, { n: this.hub(pf), t: "p", u: "hub", ic: "mdi:lan", r: 25 }).id;
+      this.E[e] = { n: id, s, ch: [id, ...(up ? [up] : []), "C"] };
+      if (small) return id;
+      if (up) { link(id, up, x.u); link(up, "C", "hub"); } else link(id, "C", x.u);
+      return id;
+    };
+    for (const x of A.inputs) put(x.e, x);
+    // a sum of sensors: show what it is made of
+    for (const x of A.inputs) {
+      const m = h.states[x.e]?.attributes.entity_id; if (!Array.isArray(m)) continue;
+      for (const e of m.slice(0, 40)) { const known = !!this.E[e], id = known ? this.E[e].n : put(e, { ...x, k: "", r: t.member }, true); if (id !== this.E[x.e].n) link(id, this.E[x.e].n, x.u); if (!known) this.E[e].ch = [id, ...this.E[x.e].ch]; }
+    }
+    for (const id of [...N.keys()]) if (id.startsWith("i:")) {
+      // a gateway with a single device, or none, adds nothing
+      const f = [...L].filter(([, l]) => l.b === id); if (f.length > 1) continue;
+      L.delete(id + ">C"); N.delete(id);
+      if (f.length) { L.delete(f[0][0]); link(f[0][1].a, "C", f[0][1].u); }
+      for (const e in this.E) this.E[e].ch = this.E[e].ch.filter((q) => q !== id);
+    }
+    if (!A.phones.length) { node("S:none", { n: t.none, t: "o", u: "hub", ic: "mdi:cellphone-off", r: 21, v: t.nonev, d: t.noned }); link("C", "S:none", "hub", { s: 1 }); }
+    for (const p of A.phones) { node("S:" + p, { n: p.replace(/^mobile_app_/, "").replace(/_/g, " "), t: "o", u: "hub", ic: "mdi:cellphone-message", r: 21, v: A.asking ? t.phoneOn : t.phoneOff, d: t.phone, ko: !h.services?.notify?.[p] }); link("C", "S:" + p, "hub", { s: 1 }); }
+    node("S", { n: t.learn, t: "o", u: "hub", ic: "mdi:school", r: 21, v: t.learnt.replace("{n}", A.answers), d: t.learnd }); link("S", "C", "hub", { s: 1 });
+    const old = this.N; this.N = N; this.L = [...L.values()];
+    if (old) for (const n of N.values()) { const v = old.get(n.id); if (v) { n.x = v.x; n.y = v.y; } }
+    this.layout(); this.paint();
+  }
+  layout() {
+    const N = this.N, kids = {}; for (const l of this.L) (kids[l.b] = kids[l.b] || []).push(l.a);
+    const c = N.get("C"), fresh = c.x === undefined; c.x = c.y = 0;
+    const ring = [...new Set((kids.C || []).concat(this.L.filter((l) => l.a === "C").map((l) => l.b)))].map((i) => N.get(i)).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const size = (n) => 1.2 + Math.sqrt((kids[n.id] || []).length) * 1.1, all = ring.reduce((s, n) => s + size(n), 0); let a = -Math.PI / 2;
+    for (const n of ring) { const w = (size(n) / all) * 2 * Math.PI; n.an = a + w / 2; if (n.x === undefined) { n.x = Math.cos(n.an) * 230; n.y = Math.sin(n.an) * 190; } a += w; }
+    const spread = (n) => { const f = (kids[n.id] || []).map((i) => N.get(i)).filter((q) => q.x === undefined); f.forEach((q, i) => { q.an = (n.an || 0) + (f.length > 1 ? (i / (f.length - 1) - 0.5) * Math.min(2.6, 0.35 * f.length) : 0); q.x = n.x + Math.cos(q.an) * 120; q.y = n.y + Math.sin(q.an) * 120; }); f.forEach(spread); };
+    ring.forEach(spread); let j = 0; for (const n of N.values()) if (n.x === undefined) { n.x = 300 * Math.cos(++j); n.y = 300 * Math.sin(j); }
+    for (let i = 0, t = fresh ? 1 : 0.4; i < 600; i++, t *= 0.992) this.step(t);
+  }
+  step(t) {
+    const V = [...this.N.values()], z = this.$("z"), q = (z.clientWidth || 2) / (z.clientHeight || 1), sx = Math.max(1, Math.min(2, q)), sy = Math.max(1, Math.min(1.7, 1 / q)), m = (v, k) => Math.max(-k, Math.min(k, v));
+    for (const n of V) { n.fx = (-n.x / sx) * 0.006; n.fy = (-n.y / sy) * 0.006; n.gx = n.gy = 0; }
+    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) {
+      const a = V[i], b = V[j]; let dx = (a.x - b.x) / sx, dy = (a.y - b.y) / sy; const d2 = Math.max(60, dx * dx + dy * dy);
+      if (d2 < 200000) { const f = 7800 / d2, d = Math.sqrt(d2); dx /= d; dy /= d; a.fx += dx * f; a.fy += dy * f; b.fx -= dx * f; b.fy -= dy * f; }
+      // room for the name, written under each circle
+      const big = a.id === "C" || b.id === "C" ? 24 : 0, ox = 122 + big - Math.abs(a.x - b.x), oy = 88 + big - Math.abs(a.y - b.y);
+      if (ox > 0 && oy > 0) { if (ox < oy) { const s = (a.x < b.x ? -1 : 1) * ox * 0.28; a.gx += s; b.gx -= s; } else { const s = (a.y < b.y ? -1 : 1) * oy * 0.28; a.gy += s; b.gy -= s; } }
+    }
+    for (const l of this.L) {
+      const a = this.N.get(l.a), b = this.N.get(l.b), dx = (b.x - a.x) / sx, dy = (b.y - a.y) / sy, d = Math.hypot(dx, dy) || 1, f = ((d - (a.id === "C" || b.id === "C" ? 170 : 105)) / d) * 0.05;
+      a.fx += dx * f; a.fy += dy * f; b.fx -= dx * f; b.fy -= dy * f;
+    }
+    for (const n of V) if (n.id !== "C" && n !== this.held) { n.x += m(n.fx, 16) * t * sx + m(n.gx, 12) * Math.min(1, t * 3); n.y += m(n.fy, 16) * t * sy + m(n.gy, 12) * Math.min(1, t * 3); }
+  }
+  paint() {
+    this.$("s").innerHTML = this.L.map((l, i) => `<line data-l=${i} stroke="${this.tint(l.u)}"${l.s ? ' stroke-dasharray="2 7"' : ""} />`).join("");
+    this.$("d").innerHTML = [...this.N.values()].map((n) => `<div class="n ${n.t}" data-n="${esc(n.id)}" role=button tabindex=0 aria-label="${esc(n.n)}" style="--c:${this.tint(n.u)}"><i style="width:${n.r * 2}px;height:${n.r * 2}px;--mdc-icon-size:${Math.round(n.r * 1.15)}px"><ha-icon icon="${n.ic}"></ha-icon></i><u style="left:${n.r * 0.35}px;top:${-n.r - 4}px"><ha-icon icon="mdi:clock-outline"></ha-icon></u><span style="top:${n.r + 3}px"></span></div>`).join("");
+    this.D = {}; this.$("d").querySelectorAll(".n").forEach((e) => (this.D[e.dataset.n] = e)); this.T = [...this.$("s").querySelectorAll("line")];
+    for (const id of this.N.keys()) this.value(id);
+    const A = this.S.attributes; this.$("g").innerHTML = [...new Set(A.inputs.map((x) => x.u))].map((u) => `<span><b class=dot style="background:${this.tint(u)}"></b>${esc(u === "total" ? this.t.net.total : A.names[u])}</span>`).join("") + `<span>${this.t.net.legend}</span>`;
+    this.move(); if (!this.moved) this.fit(); this.pick(this.sel && this.N.has(this.sel) ? this.sel : null);
+  }
+  move() {
+    for (const id in this.D) { const n = this.N.get(id); this.D[id].style.transform = `translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)`; }
+    this.T.forEach((e, i) => { const l = this.L[i], a = this.N.get(l.a), b = this.N.get(l.b); for (const [k, v] of [["x1", a.x], ["y1", a.y], ["x2", b.x], ["y2", b.y]]) e.setAttribute(k, v.toFixed(1)); });
+  }
+  power(n) { const x = n.e.find((q) => this._h.states[q.e]?.attributes.device_class === "power" && !this.mute(q.e)); if (!x) return null; const s = this._h.states[x.e]; return Math.abs(parseFloat(s.state) || 0) * ({ kW: 1000, MW: 1e6 }[s.attributes.unit_of_measurement] || 1); }
+  value(id) {
+    const n = this.N?.get(id), e = this.D?.[id]; if (!n || !e) return;
+    const w = this.power(n), ko = n.ko || n.e.some((x) => this.mute(x.e)), p = n.e.find((x) => this._h.states[x.e]?.attributes.device_class === "power") || n.e[0], v = n.v || (p && this.text(p.e));
+    e.querySelector("span").innerHTML = esc(n.n) + (v ? `<small>${esc(v)}</small>` : ""); e.classList.toggle("x", !!ko); e.classList.toggle("w", n.e.some((x) => this.S.attributes.slow[x.e]));
+    this.L.forEach((l, i) => { if (l.a === id) { this.T[i].style.strokeWidth = w === null ? 1.6 : Math.min(9, 1.4 + Math.sqrt(w) / 6.5); this.T[i].style.strokeOpacity = ko ? 0.25 : 0.62; } });
+    if (this.sel === id && !this.$("i").hidden) this.card(n);
+  }
+  head() {
+    const A = this.S.attributes, t = this.t.net, m = A.inputs.filter((x) => this.mute(x.e)).length, n = A.inputs.length, late = Object.keys(A.slow).length;
+    const off = !A.inputs[0] || this.mute(A.inputs[0].e);
+    this.$("r").textContent = [(m ? t.mute : t.all).replace("{m}", m).replace("{n}", n), ...(late ? [t.late.replace("{n}", late)] : []), off ? t.stop : this.num(+this.S.state || 0, 0) + " W"].join(" · ");
+  }
+  pulse(e) {
+    const ch = this.E[e].ch.filter((i) => this.D[i]); if (ch.length < 2 || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this.P = this.P || []; if (this.P.length > 40) return;
+    const o = document.createElementNS("http://www.w3.org/2000/svg", "circle"); o.setAttribute("r", 4.5); o.setAttribute("fill", this.tint(this.N.get(ch[0]).u)); this.$("q").append(o);
+    this.P.push({ o, ch, t: performance.now() }); const n = this.D[ch[0]]; n.classList.add("f"); setTimeout(() => n.classList.remove("f"), 700); this.run();
+  }
+  run() {
+    if (this._a) return;
+    const f = (t) => {
+      this._a = 0;
+      this.P = (this.P || []).filter((p) => { const v = Math.max(0, (t - p.t) / 650), i = Math.floor(v), a = this.N.get(p.ch[i]), b = this.N.get(p.ch[i + 1]); if (!a || !b) { p.o.remove(); return false; } p.o.setAttribute("cx", a.x + (b.x - a.x) * (v - i)); p.o.setAttribute("cy", a.y + (b.y - a.y) * (v - i)); return true; });
+      if (this.hot > 0.03) { this.step(this.hot); this.hot *= this.held ? 1 : 0.96; this.move(); }
+      if (this.P.length || this.hot > 0.03) this._a = requestAnimationFrame(f);
+    };
+    this._a = requestAnimationFrame(f);
+  }
+  view() { const V = this.V, m = this.$("m"); m.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.k})`; m.style.setProperty("--f", V.k > 1 ? Math.max(0.42, 1 / V.k) : V.k < 0.8 ? Math.min(1.35, 0.8 / V.k) : 1); }
+  fit() {
+    const z = this.$("z"), W = z.clientWidth, H = z.clientHeight, V = [...this.N.values()]; if (!W || !H) return;
+    const a = Math.min(...V.map((n) => n.x)) - 60, c = Math.max(...V.map((n) => n.x)) + 60, b = Math.min(...V.map((n) => n.y - n.r)) - 8, d = Math.max(...V.map((n) => n.y + n.r)) + 46, k = Math.min(1.25, W / (c - a), H / (d - b));
+    this.V = { k, x: W / 2 - ((a + c) / 2) * k, y: H / 2 - ((b + d) / 2) * k }; this.view();
+  }
+  zoom(x, y, f) { const V = this.V, k = Math.max(0.2, Math.min(4, V.k * f)); V.x = x - ((x - V.x) * k) / V.k; V.y = y - ((y - V.y) * k) / V.k; V.k = k; this.moved = true; this.view(); }
+  controls() {
+    const z = this.$("z"), P = new Map(); let from = null, drag = false, gap = 0;
+    const at = (e) => { const r = z.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    this.$("rc").onclick = () => { this.moved = false; this.pick(null); if (this.N) this.fit(); };
+    z.addEventListener("wheel", (e) => { if (e.target.closest(".i")) return; e.preventDefault(); this.zoom(...at(e), Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+    z.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".i") || !this.N) return; z.setPointerCapture(e.pointerId); P.set(e.pointerId, at(e)); drag = false; from = { p: at(e), n: e.target.closest(".n")?.dataset.n };
+      if (P.size === 2) { const [a, b] = [...P.values()]; gap = Math.hypot(a[0] - b[0], a[1] - b[1]); this.held = null; from.n = null; drag = true; }
+    });
+    z.addEventListener("pointermove", (e) => {
+      if (!P.has(e.pointerId) || !from) return; const o = P.get(e.pointerId), p = at(e); P.set(e.pointerId, p);
+      if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); this.zoom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / (gap || d)); gap = d; return; }
+      if (!drag && Math.hypot(p[0] - from.p[0], p[1] - from.p[1]) < 5) return; drag = this.moved = true;
+      if (from.n && from.n !== "C") { const n = (this.held = this.N.get(from.n)); n.x = (p[0] - this.V.x) / this.V.k; n.y = (p[1] - this.V.y) / this.V.k; this.hot = 0.35; this.move(); this.run(); } else { this.V.x += p[0] - o[0]; this.V.y += p[1] - o[1]; this.view(); }
+    });
+    const end = (e) => { if (!P.delete(e.pointerId)) return; this.held = null; if (!P.size) { if (!drag && from && e.type === "pointerup") this.pick(from.n); from = null; } };
+    z.addEventListener("pointerup", end); z.addEventListener("pointercancel", end);
+    z.addEventListener("keydown", (e) => { const n = e.target.closest?.(".n"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this.pick(n.dataset.n); } if (e.key === "Escape") this.pick(null); });
+  }
+  pick(id) {
+    this.sel = id || null; const i = this.$("i"); this.$("m").classList.toggle("sel", !!id);
+    for (const k in this.D) this.D[k].classList.remove("v", "s"); this.T?.forEach((e) => e.classList.remove("v")); if (!id) { i.hidden = true; return; }
+    const S = new Set([id]), up = (q) => this.L.forEach((l) => { if (l.b === q && !S.has(l.a) && l.a !== "C") { S.add(l.a); up(l.a); } });
+    up(id); if (id === "C") for (const n of this.N.keys()) S.add(n); if (id.startsWith("S")) S.add("C");
+    for (const e in this.E) { const c = this.E[e].ch, j = c.indexOf(id); if (j >= 0) c.slice(j).forEach((q) => S.add(q)); }
+    S.forEach((q) => this.D[q]?.classList.add("v")); this.D[id].classList.add("s"); this.L.forEach((l, k) => S.has(l.a) && S.has(l.b) && this.T[k].classList.add("v"));
+    this.card(this.N.get(id)); i.hidden = false;
+  }
+  card(n) {
+    const h = this._h, t = this.t.net, A = this.S.attributes, i = this.$("i"), d = n.dev, li = [], v = d?.via_device_id && h.devices[d.via_device_id]; let p = n.d || "";
+    if (n.id === "C") p = t.core.replace("{n}", A.inputs.length);
+    if (n.t === "p") { p = n.id.startsWith("i:") ? t.hub : t.bridge; li.push([t.linked, this.L.filter((l) => l.b === n.id).length]); }
+    const late = Math.max(0, ...n.e.map((x) => A.slow[x.e] || 0)); if (late) p = t.slow.replace("{n}", Math.max(1, Math.round(late / 60)));
+    if (d?.manufacturer) li.push([t.brand, d.manufacturer]); if (d?.model) li.push([t.model, d.model]); if (h.areas?.[d?.area_id]) li.push([t.area, h.areas[d.area_id].name]); if (n.pf) li.push([t.integ, this.hub(n.pf)]); if (v) li.push([t.via, v.name_by_user || v.name]);
+    i.style.borderTop = "3px solid " + this.tint(n.u);
+    i.innerHTML = `<button class=k aria-label="×"><ha-icon icon="mdi:close"></ha-icon></button><h3>${esc(n.n)}</h3>${p ? `<p>${esc(p)}</p>` : ""}${n.e.map((x) => `<button class=e data-e="${esc(x.e)}"><span>${esc(x.r)}</span><b>${esc(this.text(x.e))}</b><small>${esc(x.e)}<br>${t.change} ${this.age(x.e)}</small></button>`).join("")}<dl>${li.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`;
+    i.querySelector(".k").onclick = () => this.pick(null);
+    i.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: b.dataset.e } }))));
+  }
+}
+
 // the card picker has no translation: follow the language chosen in Home Assistant, else the browser's
 let lang = "";
 try { lang = (localStorage.getItem("selectedLanguage") || "").replace(/"/g, "").replace("null", ""); } catch { /* storage may be blocked */ }
 const FR = /^fr/i.test(lang || navigator.language);
-for (const [n, k, name, description] of [["qui-consomme-card", Usage, "Qui Consomme", FR ? "Qui utilise l'électricité : camembert, heures, direct" : "Who uses the electricity: donut, hours, live"], ["qui-consomme-draws-card", Draws, FR ? "Qui Consomme : appels" : "Qui Consomme: draws", FR ? "Chaque gros appel, et les réponses qui entraînent l'algorithme" : "Every big draw, and the answers that train the algorithm"]]) {
+for (const [n, k, name, description] of [["qui-consomme-card", Usage, "Qui Consomme", FR ? "Qui utilise l'électricité : camembert, heures, direct" : "Who uses the electricity: donut, hours, live"], ["qui-consomme-draws-card", Draws, FR ? "Qui Consomme : appels" : "Qui Consomme: draws", FR ? "Chaque gros appel, et les réponses qui entraînent l'algorithme" : "Every big draw, and the answers that train the algorithm"], ["qui-consomme-network-card", Network, FR ? "Qui Consomme : réseau" : "Qui Consomme: network", FR ? "Tout ce que le calcul lit, relié comme en vrai" : "Everything the analysis reads, linked as it really is"]]) {
   if (!customElements.get(n)) customElements.define(n, k);
   (window.customCards = window.customCards || []).push({ type: n, name, description });
 }

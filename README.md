@@ -11,7 +11,7 @@
 - **Energy and cost per use**: heating and cooling, hot water, cooking, laundry, fridges, TV and office, lighting, car, always on, other.
 - **Questions by notification**: "About 2,100 W since 18:24. My guess: hob." One press answers. Only on the phones you choose, only when you are home, with a daily limit.
 - **An algorithm that feeds itself**: your answers, plus the draws that a measurement already proves, train a small model that runs entirely in Home Assistant. The more you answer, the less it asks.
-- **Two cards**, added to the card picker automatically: the split (donut, hour by hour, live) and every big draw with its answer.
+- **Three cards**, added to the card picker automatically: the split (donut, hour by hour, live), every big draw with its answer, and the [network map](#the-network-map).
 - **Every appliance on a click**: open a use to see its appliances, their kWh over the period and their power right now, marked as measured, estimated or answered by you.
 - **Slow sensors are understood**: thermostats read through a cloud (Neviweb, Hilo...) speak minutes after the meter. Their heaters are recognised and no longer taken for cooking.
 - **Late answers count**: an answer given the next day moves the energy to the right use, at the right hour.
@@ -23,7 +23,7 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 1. In HACS, open the menu, then **Custom repositories**. Add `https://github.com/inoxas78/qui-consomme` with the type **Integration**.
 2. Download **Qui Consomme**, then restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Qui Consomme**.
-4. On a dashboard, add the cards **Qui Consomme** and **Qui Consomme: draws**.
+4. On a dashboard, add the cards **Qui Consomme** and **Qui Consomme: draws**. For the map, see [the network map](#the-network-map).
 
 **To update**: in HACS, open **Qui Consomme** and press **Update** (menu → **Update information** if it does not show yet), restart Home Assistant, then reload the page or close and reopen the app. Your settings, answers and history are kept.
 
@@ -47,6 +47,33 @@ The only required sensor is the total power of the house, solar and battery incl
 | Cold water flow | Recognises the dishwasher by the way it fills up |
 | Oven temperature | Proves the oven is on |
 | Price and grid import meter | Real costs, solar and dynamic tariffs included |
+
+## The network map
+
+A map like the one of Zigbee2MQTT, of everything the analysis reads: your sensors, the gateway they go through, and what is wrong with them.
+
+<img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/network-en.png" width="820" alt="The network map, with a made-up home">
+
+**Add it in its own tab, full screen**
+
+1. Open your dashboard, press the pencil (**Edit**), then **+** next to the tabs.
+2. Give the tab a title and an icon (`mdi:graph-outline`), and choose the view type **Panel (single card)**. Save.
+3. In this tab, press **Add card**, search for **Qui Consomme: network**, and save.
+
+In YAML, the same tab is:
+
+```yaml
+- title: Network
+  path: network
+  icon: mdi:graph-outline
+  type: panel
+  cards:
+    - type: custom:qui-consomme-network-card
+```
+
+**Read it**: the color is the use, a thick line means many watts, a dot runs each time a reading comes in. A **red dashed circle** does not answer. An **orange clock** marks a sensor that speaks minutes after the meter. Press a circle for its details, drag it, zoom with the wheel or two fingers.
+
+A sensor is missing from the map? Add it with **Configure**: the map draws exactly what you chose there. The card is not in the list? Reload the page, or close and reopen the app.
 
 ## How it decides
 
@@ -73,7 +100,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 | `qui_consomme.answer` | Answer for a draw: `id`, `appliance` |
 | `qui_consomme.clear_answer` | Forget an answer given by mistake |
 | `qui_consomme.test_question` | Send a test question; the answer is not learnt |
-| `qui_consomme.review` | Read the past draws again and correct those caused by a late sensor (runs by itself once after the update to 0.3.1) |
+| `qui_consomme.review` | Read the past draws again and correct those caused by a late sensor (runs by itself once after the update to 0.4.0) |
 
 ---
 
@@ -84,7 +111,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 - **Énergie et coût par usage** : chauffage et clim, eau chaude, cuisson, lavage, froid, TV et bureau, éclairage, voiture, veilles, autres.
 - **Questions par notification**, seulement sur les téléphones choisis, seulement quand vous êtes là, avec un maximum par jour.
 - **Un algorithme qui s'alimente tout seul** : vos réponses et les appels déjà prouvés par une mesure entraînent un petit modèle, qui tourne entièrement chez vous. Plus vous répondez, moins il demande.
-- **Deux cartes** ajoutées d'office au sélecteur de cartes.
+- **Trois cartes** ajoutées d'office au sélecteur de cartes : la répartition, les appels un par un et la [carte du réseau](#la-carte-du-réseau).
 - **Les capteurs lents sont compris** : les thermostats lus par internet (Neviweb, Hilo...) parlent plusieurs minutes après le compteur. Leurs radiateurs sont reconnus et ne passent plus pour de la cuisson.
 - **Chaque appareil au clic** : ouvrez un usage pour voir ses appareils, leurs kWh sur la période et leurs watts en ce moment, avec l'origine du chiffre (mesuré, estimé ou votre réponse).
 - **Répondre après coup** corrige les totaux, à la bonne heure.
@@ -109,6 +136,33 @@ L'installation est un questionnaire en six écrans, déjà rempli d'après le no
 <sub>Captures d'une maison de test, avec des capteurs inventés.</sub>
 
 Seule la puissance totale de la maison est obligatoire (solaire et batterie compris), idéalement mise à jour toutes les 1 à 5 secondes. Les autres capteurs rendent les devinettes plus sûres : prises connectées, présence en cuisine, clims, débit d'eau froide, température du four, prix et compteur d'import.
+
+### La carte du réseau
+
+Une carte comme celle de Zigbee2MQTT, avec tout ce que le calcul lit : vos capteurs, la passerelle par laquelle ils passent et ce qui ne va pas.
+
+<img src="https://raw.githubusercontent.com/inoxas78/qui-consomme/main/images/network-fr.png" width="820" alt="La carte du réseau, avec une maison inventée">
+
+**L'ajouter dans son propre onglet, en plein écran**
+
+1. Ouvrez votre tableau de bord, appuyez sur le crayon (**Modifier**), puis sur **+** à côté des onglets.
+2. Donnez un titre et une icône à l'onglet (`mdi:graph-outline`), et choisissez le type de vue **Panneau (une seule carte)**. Enregistrez.
+3. Dans cet onglet, appuyez sur **Ajouter une carte**, cherchez **Qui Consomme : réseau** et enregistrez.
+
+En YAML, le même onglet s'écrit :
+
+```yaml
+- title: Réseau
+  path: reseau
+  icon: mdi:graph-outline
+  type: panel
+  cards:
+    - type: custom:qui-consomme-network-card
+```
+
+**La lire** : la couleur indique l'usage, un trait épais beaucoup de watts, et un point file à chaque mesure reçue. Un **rond rouge en pointillés** ne répond pas. Une **horloge orange** signale un capteur qui parle plusieurs minutes après le compteur. Appuyez sur un rond pour sa fiche, déplacez-le, zoomez à la molette ou à deux doigts.
+
+Il manque un capteur ? Ajoutez-le avec **Configurer** : la carte dessine exactement ce que vous y avez choisi. La carte n'est pas dans la liste ? Rechargez la page, ou fermez et rouvrez l'application.
 
 ### Limites
 
