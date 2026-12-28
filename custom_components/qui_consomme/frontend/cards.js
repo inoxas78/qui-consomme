@@ -3,9 +3,13 @@ const COL = { water_heating: ["#257de0", "#338ced", "mdi:water-boiler"], heating
 const IDS = Object.keys(COL);
 const TXT = {
   fr: { day: "Jour", week: "Semaine", month: "Mois", today: "Aujourd'hui", yesterday: "Hier", prev: "Période précédente", next: "Période suivante", none: "Aucune donnée pour cette période.", now: "En ce moment", hours: "Heure par heure", days: "Jour par jour", hint: "kWh, touchez une barre pour le détail", load: "Chargement…", miss: "Installez et configurez l'intégration Qui Consomme.", draws: "Appel par appel", intro: "Chaque gros appel de courant d'au moins 2 minutes. Votre réponse fait foi, corrige les totaux et entraîne l'algorithme.", todo: "À préciser", done: "Répondus", all: "Tous", guess: "Mon idée", you: "Vous", choose: "Choisir…", clear: "Effacer ma réponse", empty: "Rien à préciser.", right: "de bonnes réponses", ans: "réponses apprises", auto: "exemples appris seuls", sure: "sûr à", judged: "sur les {n} dernières, jugées avant d'apprendre",
-    proof: { water: "reconnu à son remplissage d'eau", oven: "le four est chaud", kitchen: "quelqu'un en cuisine", climate: "les clims tournent, démarrage progressif", plug: "retard d'une prise mesurée" }, guessed: "d'après la forme de l'appel" },
+    proof: { water: "reconnu à son remplissage d'eau", oven: "le four est chaud", kitchen: "quelqu'un en cuisine", climate: "les clims tournent, démarrage progressif", plug: "retard d'une prise mesurée" }, guessed: "d'après la forme de l'appel",
+    detail: "Lecture du détail…", nodetail: "Détail indisponible pour cette période.", measured: "mesuré", estimated: "estimé", nohist: "mesuré, sans historique", nowW: "en ce moment", more: "Voir les {n} autres", running: "en cours", toname: "Gros appels à préciser", yours: "votre réponse", some: "dont {n} selon vous", one: "1 appel", many: "{n} appels",
+    rest: { heating: "Chauffage non mesuré", water_heating: "Eau chaude non mesurée", cooking: "Cuisson non détaillée", laundry: "Lavage non détaillé", cooling: "Frigo et petits moteurs, non mesurés", multimedia: "Non mesuré", lighting: "Éclairage non mesuré", standby: "Fond jamais éteint : box, réseau, veilles…", car: "Non mesuré", other: "Non identifié" } },
   en: { day: "Day", week: "Week", month: "Month", today: "Today", yesterday: "Yesterday", prev: "Previous period", next: "Next period", none: "No data for this period.", now: "Right now", hours: "Hour by hour", days: "Day by day", hint: "kWh, touch a bar for details", load: "Loading…", miss: "Install and set up the Qui Consomme integration.", draws: "Draw by draw", intro: "Every big draw of at least 2 minutes. Your answer is final, corrects the totals and trains the algorithm.", todo: "To identify", done: "Answered", all: "All", guess: "My guess", you: "You", choose: "Choose…", clear: "Clear my answer", empty: "Nothing to identify.", right: "right guesses", ans: "answers learnt", auto: "examples learnt alone", sure: "sure at", judged: "over the last {n}, judged before learning",
-    proof: { water: "recognised by its water filling", oven: "the oven is hot", kitchen: "someone in the kitchen", climate: "air conditioning running, smooth start", plug: "delay of a measured plug" }, guessed: "from the shape of the draw" },
+    proof: { water: "recognised by its water filling", oven: "the oven is hot", kitchen: "someone in the kitchen", climate: "air conditioning running, smooth start", plug: "delay of a measured plug" }, guessed: "from the shape of the draw",
+    detail: "Reading the details…", nodetail: "No details for this period.", measured: "measured", estimated: "estimated", nohist: "measured, no history", nowW: "right now", more: "Show {n} more", running: "running", toname: "Big draws to identify", yours: "your answer", some: "{n} from your answers", one: "1 draw", many: "{n} draws",
+    rest: { heating: "Heating, not measured", water_heating: "Hot water, not measured", cooking: "Cooking, no details", laundry: "Laundry, no details", cooling: "Fridge and small motors, not measured", multimedia: "Not measured", lighting: "Lighting, not measured", standby: "Always on: router, network, standby…", car: "Not measured", other: "Unidentified" } },
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const BASE_CSS = `:host{display:block}ha-card{padding:20px;container-type:inline-size;font-variant-numeric:tabular-nums}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button:focus-visible,select:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.seg{display:inline-flex;flex-wrap:wrap;background:var(--secondary-background-color);border-radius:12px;padding:3px}.seg button{padding:7px 14px;border-radius:9px;color:var(--secondary-text-color);font-size:14px}.seg button[aria-pressed=true]{background:var(--card-background-color,#fff);color:var(--primary-text-color);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.25)}.msg{padding:40px 0;text-align:center;color:var(--secondary-text-color)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}`;
@@ -31,7 +35,7 @@ class Usage extends Base {
   set hass(h) {
     const first = !this._h; this._h = h;
     const s = this.find("entities"), dark = !!h.themes?.darkMode;
-    if (first) { this.attachShadow({ mode: "open" }); this.p = "day"; this.o = 0; this.shadowRoot.innerHTML = `<style>${BASE_CSS}.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.nav{display:flex;align-items:center;gap:4px;font-weight:600}.nav span{min-width:140px;text-align:center}.nav button{width:40px;height:40px;border-radius:50%}.nav button[disabled]{opacity:.25;cursor:default}.main{display:grid;gap:24px;margin-top:16px;align-items:center}.do{position:relative;width:min(100%,300px);margin:0 auto}.do svg{display:block;width:100%}.do path{cursor:pointer}.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}.c b{font-size:32px;line-height:1.15}.c small{color:var(--secondary-text-color);font-size:14px;max-width:150px}.r{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 6px;border-radius:12px}.r:hover{background:var(--secondary-background-color)}.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;--mdc-icon-size:20px}.bar{height:5px;border-radius:3px;background:var(--divider-color);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%}.v{text-align:right;font-weight:600}.v small{display:block;font-weight:400;font-size:12px;color:var(--secondary-text-color)}h3{font-size:16px;font-weight:600;margin:24px 0 4px}.rd{font-size:13px;color:var(--secondary-text-color);min-height:20px}.ch{display:block;width:100%;height:170px;margin-top:8px}.ax{fill:var(--secondary-text-color);font-size:11px}.gr{stroke:var(--divider-color)}.live{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:10px 0}.li{display:inline-block;font-size:13px;margin:0 16px 6px 0}@container (min-width:720px){.main{grid-template-columns:minmax(240px,330px) 1fr;gap:40px}}</style><ha-card><div id=a class=msg></div><div id=l></div></ha-card>`; }
+    if (first) { this.attachShadow({ mode: "open" }); this.p = "day"; this.o = 0; this.shadowRoot.innerHTML = `<style>${BASE_CSS}.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.nav{display:flex;align-items:center;gap:4px;font-weight:600}.nav span{min-width:140px;text-align:center}.nav button{width:40px;height:40px;border-radius:50%}.nav button[disabled]{opacity:.25;cursor:default}.main{display:grid;gap:24px;margin-top:16px;align-items:start}.do{position:relative;width:min(100%,300px);margin:0 auto}.do svg{display:block;width:100%}.do path{cursor:pointer}.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}.c b{font-size:32px;line-height:1.15}.c small{color:var(--secondary-text-color);font-size:14px;max-width:150px}.r{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 6px;border-radius:12px}.r:hover{background:var(--secondary-background-color)}.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;--mdc-icon-size:20px}.bar{height:5px;border-radius:3px;background:var(--divider-color);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%}.v{text-align:right;font-weight:600}.v small{display:block;font-weight:400;font-size:12px;color:var(--secondary-text-color)}h3{font-size:16px;font-weight:600;margin:24px 0 4px}.rd{font-size:13px;color:var(--secondary-text-color);min-height:20px}.ch{display:block;width:100%;height:170px;margin-top:8px}.ax{fill:var(--secondary-text-color);font-size:11px}.gr{stroke:var(--divider-color)}.live{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:10px 0}.li,.dl{display:grid;grid-template-columns:1fr auto;gap:12px;width:100%;box-sizing:border-box;text-align:left;font-size:14px;padding:7px 8px;border-radius:8px}.li:hover,button.dl:hover{background:var(--secondary-background-color)}.li>span:last-child,.dl>span:last-child{text-align:right;white-space:nowrap}.li>span:last-child,.dl small{color:var(--secondary-text-color)}.dl small{display:block;font-size:12px}.dt{padding:0 0 10px 44px}.dv{padding:0 0 8px 10px}.two{max-width:560px}@container (min-width:720px){.main{grid-template-columns:minmax(240px,330px) 1fr;gap:40px}}</style><ha-card><div id=a class=msg></div><div id=l class=two></div></ha-card>`; }
     this.$ = (i) => this.shadowRoot.getElementById(i);
     if (!s) { this.$("a").textContent = this.t.miss; return; }
     const redraw = dark !== this.k; this.k = dark; const fresh = !this.S; this.S = s;
@@ -66,17 +70,18 @@ class Usage extends Base {
         for (const k in M) S[k] = (S[k] || []).concat(M[k]);
       }
       if (q !== this._q) return;
-      const n = this.p === "day" ? 24 : Math.round((r[1] - r[0]) / 864e5), D = { r, n };
+      const n = this.p === "day" ? 24 : Math.round((r[1] - r[0]) / 864e5), D = { r, n, from: +r[1] };
       for (const i of IDS) {
         const z = (D[i] = { k: 0, e: 0, b: Array(n).fill(0) }), [en, co] = E[i] || [];
         for (const x of S[en] || []) {
+          if (x.change > 0) D.from = Math.min(D.from, x.start); // nothing was sorted before the installation
           const t = new Date(x.start), c = Math.max(0, x.change || 0), d = new Date(t); d.setHours(0, 0, 0, 0);
           const j = this.p === "day" ? t.getHours() : Math.round((d - r[0]) / 864e5);
           if (j >= 0 && j < n) { z.b[j] += c; z.k += c; }
         }
         for (const x of S[co] || []) z.e += Math.max(0, x.change || 0);
       }
-      this.D = D; this.err = null;
+      this.D = D; this.err = null; this.C = {};
     } catch (e) { if (q !== this._q) return; this.err = e.message || "error"; }
     this.draw();
   }
@@ -97,14 +102,81 @@ class Usage extends Base {
         g += f * 2 * Math.PI;
       }
       const rows = IDS.filter((i) => D[i].k > 0.0005).sort((x, y) => (x === "other") - (y === "other") || D[y].k - D[x].k), top = Math.max(...rows.map((i) => D[i].k)), cost = (e) => (C > 0.001 ? this.money(e) : "");
-      h += `<div class=main><div class=do><svg viewBox="0 0 300 300" role=img>${arcs}</svg><div class=c>${s ? `<b>${this.num((D[s].k / T) * 100, 0)} %</b><small>${esc(N[s])}<br>${this.kwh(D[s].k)}</small>` : `<b>${this.num(T, 1)}</b><small>kWh<br>${cost(C)}</small>`}</div></div><div>${rows.map((i) => `<button class=r data-u=${i} aria-pressed=${s === i}><span class=ic style="background:${this.col(i)}"><ha-icon icon="${COL[i][2]}"></ha-icon></span><span>${esc(N[i])}<div class=bar><i style="width:${((D[i].k / top) * 100).toFixed(1)}%;background:${this.col(i)}"></i></div></span><span class=v>${D[i].k / T < 0.01 ? "< 1" : this.num((D[i].k / T) * 100, 0)} %<small>${this.kwh(D[i].k)}${C > 0.001 ? " · " + cost(D[i].e) : ""}</small></span></button>`).join("")}</div></div><h3>${this.p === "day" ? t.hours : t.days}</h3><div class=rd id=rd>${t.hint}</div>${this.bars(s)}`;
+      h += `<div class=main><div class=do><svg viewBox="0 0 300 300" role=img>${arcs}</svg><div class=c>${s ? `<b>${this.num((D[s].k / T) * 100, 0)} %</b><small>${esc(N[s])}<br>${this.kwh(D[s].k)}</small>` : `<b>${this.num(T, 1)}</b><small>kWh<br>${cost(C)}</small>`}</div></div><div>${rows.map((i) => `<button class=r data-u=${i} aria-pressed=${s === i}><span class=ic style="background:${this.col(i)}"><ha-icon icon="${COL[i][2]}"></ha-icon></span><span>${esc(N[i])}<div class=bar><i style="width:${((D[i].k / top) * 100).toFixed(1)}%;background:${this.col(i)}"></i></div></span><span class=v>${D[i].k / T < 0.01 ? "< 1" : this.num((D[i].k / T) * 100, 0)} %<small>${this.kwh(D[i].k)}${C > 0.001 ? " · " + cost(D[i].e) : ""}</small></span></button>${s === i ? `<div class=dt id=dt>${this.seen?.[0] === this.key(i) ? this.seen[1] : `<div class=rd>${t.detail}</div>`}</div>` : ""}`).join("")}</div></div><h3>${this.p === "day" ? t.hours : t.days}</h3><div class=rd id=rd>${t.hint}</div>${this.bars(s)}`;
     }
     a.innerHTML = h;
     a.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { this.p = b.dataset.p; this.o = 0; this.load(); }));
     a.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { this.o = Math.min(0, this.o + +b.dataset.n); this.load(); }));
     a.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => { this.s = this.s === b.dataset.u ? null : b.dataset.u; this.draw(); }));
     a.querySelectorAll("[data-i]").forEach((b) => (b.onpointerenter = b.onclick = () => this.read(+b.dataset.i)));
+    if (this.$("dt")) this.open(this.s);
   }
+  key(i) { return [i, this.p, this.o].join("|"); }
+  watt(e) {
+    const s = this._h.states[e], x = s ? parseFloat(s.state) : NaN;
+    return isNaN(x) ? 0 : Math.max(0, x) * ({ kW: 1000, MW: 1e6 }[s.attributes.unit_of_measurement] || 1);
+  }
+  label(e) {
+    const n = this._h.states[e]?.attributes.friendly_name || e;
+    return n.replace(/\s+(power|puissance|energy|énergie)$/i, "") || n;
+  }
+  liveOf(i) {
+    const L = (this.S.attributes.sources?.[i] || []).map((e) => ({ n: this.label(e), e, w: this.watt(e), m: this.t.measured })).filter((x) => x.w >= 0.5);
+    const r = (this._w?.[i] || 0) - L.reduce((s, x) => s + x.w, 0);
+    if (r > 5) L.push({ n: ["cooking", "laundry"].includes(i) ? `${this.S.attributes.names[i]}, ${this.t.running}` : this.t.rest[i], w: r, m: this.t.estimated });
+    return L.sort((a, b) => b.w - a.w);
+  }
+  async detail(i) {
+    const t = this.t, [a0, b] = this.range(), a = new Date(Math.max(a0, this.D.from)), now = Date.now(), L = [], A = this.S.attributes;
+    const E = A.sources?.[i] || [], M = i === "heating" ? A.meters || [] : [];
+    // five-minute statistics are kept for about ten days
+    const period = this.p === "day" && now - a < 9 * 864e5 ? "5minute" : "hour";
+    const get = (ids, type) => this._h.callWS({ type: "recorder/statistics_during_period", start_time: a.toISOString(), end_time: new Date(Math.min(b, now)).toISOString(), period, statistic_ids: ids, types: [type], units: { power: "W", energy: "kWh" } });
+    if (E.length && a < Math.min(b, now)) {
+      const q = await get(E, "mean");
+      for (const e of E) q[e]?.length ? L.push({ n: this.label(e), e, m: t.measured, k: q[e].reduce((s, x) => s + (Math.max(0, x.mean || 0) * (Math.min(x.end, now) - x.start)) / 3.6e9, 0) }) : L.push({ n: this.label(e), e, m: t.nohist });
+    }
+    if (M.length && a < Math.min(b, now)) {
+      const q = await get(M, "change");
+      for (const e of M) L.push({ n: this.label(e), e, m: t.measured, k: (q[e] || []).reduce((s, x) => s + Math.max(0, x.change || 0), 0) });
+    }
+    const c = Object.values(this._h.states).find((s) => s.attributes.integration === "qui_consomme" && s.attributes.calls)?.attributes, G = {};
+    for (const x of c?.calls || []) {
+      if (x.cat !== i || x.id * 1000 < a || x.id * 1000 >= b) continue;
+      const mine = x.answer && x.answer !== "unknown", n = c.names[mine ? x.answer : x.guess && (x.proof || x.conf >= 0.6) ? x.guess : ""] || t.toname;
+      const z = (G[n] = G[n] || { n, k: 0, nb: 0, mine: 0, x: 1 });
+      z.k += x.wh / 1000; z.nb++; if (mine) z.mine++;
+    }
+    for (const z of Object.values(G)) { z.m = (z.nb > 1 ? t.many.replace("{n}", z.nb) : t.one) + ", " + (z.mine === z.nb ? t.yours : z.mine ? t.some.replace("{n}", z.mine) : t.estimated); L.push(z); }
+    // never more than the total shown: what is guessed gives way first
+    const T = this.D[i].k, sum = (f) => L.filter(f).reduce((s, x) => s + (x.k || 0), 0), me = sum((x) => !x.x), es = sum((x) => x.x);
+    const fm = me > T ? T / me : 1, fe = es > T - me * fm ? Math.max(0, T - me * fm) / es : 1;
+    for (const x of L) if (x.k) x.k *= x.x ? fe : fm;
+    const r = T - sum(() => true);
+    // these uses hold nothing but measured sensors: a single one without history owns what is left
+    const N = L.filter((x) => x.e && x.k === undefined);
+    if (N.length === 1 && r > 0 && ["multimedia", "car", "lighting", "water_heating"].includes(i)) { N[0].k = r; N[0].m = t.measured; return L; }
+    if (r > Math.max(0.01, T * 0.01)) L.push({ n: t.rest[i], k: r, m: t.estimated });
+    return L;
+  }
+  async open(i) {
+    const k = this.key(i), C = (this.C = this.C || {});
+    try { C[k] = C[k] || (await this.detail(i)); } catch { C[k] = null; }
+    const z = this.$("dt"); if (!z || this.s !== i || k !== this.key(i)) return;
+    if (!C[k]) { z.innerHTML = `<div class=rd>${this.t.nodetail}</div>`; return; }
+    const L = C[k].map((x) => ({ ...x }));
+    if (this.o === 0) for (const v of this.liveOf(i)) { const x = L.find((q) => (v.e ? q.e === v.e : q.n === v.n)); if (x) x.w = v.w; else L.push(v); }
+    const V = L.filter((x) => x.k >= 0.005 || x.w >= 1 || (x.e && x.k === undefined)).sort((x, y) => (y.k || 0) - (x.k || 0) || (y.w || 0) - (x.w || 0));
+    const P = this.full === k || V.length < 10 ? V : V.slice(0, 8), R = V.slice(P.length);
+    const o = P.map((x) => this.line(x)).join("") + (R.length ? `<button class=dl data-more=1><span>${this.t.more.replace("{n}", R.length)}</span><span>${this.kwh(R.reduce((s, x) => s + (x.k || 0), 0))}</span></button>` : "");
+    this.seen = [k, o]; z.innerHTML = o; this.links(z);
+    const m = z.querySelector("[data-more]"); if (m) m.onclick = () => { this.full = k; this.open(i); };
+  }
+  line(x) {
+    const g = x.e ? "button" : "div", w = x.w >= 0.5 ? this.num(x.w, x.w < 10 ? 1 : 0) + " W" : "";
+    return `<${g} class=dl${x.e ? ` data-e="${esc(x.e)}"` : ""}><span>${esc(x.n)}<small>${esc(x.m)}</small></span><span>${x.k === undefined ? w : this.kwh(x.k) + (w ? `<small>${w} ${this.t.nowW}</small>` : "")}</span></${g}>`;
+  }
+  links(z) { z.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: b.dataset.e } })))); }
   bars(s) {
     const D = this.D, n = D.n, W = this.offsetWidth > 720 ? 1000 : 420, H = 170, l = 34, U = s ? [s] : IDS, tot = (i) => U.reduce((q, u) => q + D[u].b[i], 0);
     const mx = Math.max(0.1, ...Array.from({ length: n }, (_, i) => tot(i))), st = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((p) => mx / p <= 3.2) || 100, top = Math.ceil(mx / st) * st, y = (v) => 8 + (H - 28) * (1 - v / top), w = (W - l) / n;
@@ -125,7 +197,9 @@ class Usage extends Base {
   }
   live() {
     const W = this._w, N = this.S.attributes.names, o = IDS.filter((i) => W[i] >= 1).sort((a, b) => W[b] - W[a]);
-    this.$("l").innerHTML = `<h3>${this.t.now} · ${this.num(+this.S.state || 0, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<span class=li><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])} ${this.num(W[i], 0)} W</span>`).join("")}`;
+    this.$("l").innerHTML = `<h3>${this.t.now} · ${this.num(+this.S.state || 0, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<button class=li data-l=${i} aria-expanded=${this.sl === i}><span><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])}</span><span>${this.num(W[i], 0)} W</span></button>${this.sl === i ? `<div class=dv>${this.liveOf(i).map((x) => this.line(x)).join("")}</div>` : ""}`).join("")}`;
+    this.links(this.$("l"));
+    this.$("l").querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { this.sl = this.sl === b.dataset.l ? null : b.dataset.l; this.live(); }));
   }
 }
 
@@ -163,7 +237,11 @@ class Draws extends Base {
   }
 }
 
-for (const [n, k, name, description] of [["qui-consomme-card", Usage, "Qui Consomme", "Who uses the electricity: donut, hours, live"], ["qui-consomme-draws-card", Draws, "Qui Consomme: draws", "Every big draw, and the answers that train the algorithm"]]) {
+// the card picker has no translation: follow the language chosen in Home Assistant, else the browser's
+let lang = "";
+try { lang = (localStorage.getItem("selectedLanguage") || "").replace(/"/g, "").replace("null", ""); } catch { /* storage may be blocked */ }
+const FR = /^fr/i.test(lang || navigator.language);
+for (const [n, k, name, description] of [["qui-consomme-card", Usage, "Qui Consomme", FR ? "Qui utilise l'électricité : camembert, heures, direct" : "Who uses the electricity: donut, hours, live"], ["qui-consomme-draws-card", Draws, FR ? "Qui Consomme : appels" : "Qui Consomme: draws", FR ? "Chaque gros appel, et les réponses qui entraînent l'algorithme" : "Every big draw, and the answers that train the algorithm"]]) {
   if (!customElements.get(n)) customElements.define(n, k);
   (window.customCards = window.customCards || []).push({ type: n, name, description });
 }

@@ -165,3 +165,19 @@ def test_units(hass=None):
 
     assert n("1.5", "kW") == 1500 and n("250", "Wh") == 0.25 and n("16.5", "c€/kWh") == pytest.approx(0.165)
     assert n("0.2", "€/kWh") == 0.2 and n("0.12", "m³/h") == pytest.approx(2) and n("unavailable", "W") is None and n("nan", "W") is None
+
+
+async def test_the_card_knows_the_chosen_sensors(recorder_mock, hass):
+    sensor(hass, "sensor.house", "1500", "House")
+    sensor(hass, "sensor.heater", "487", "Room heater")
+    options = {"house_power": "sensor.house", "heating": ["sensor.heater"], "ac_energy_meters": ["sensor.ac_energy"], "ask_from": 7, "ask_to": 23, "ask_max": 5}
+    entry = MockConfigEntry(domain=DOMAIN, options=options)
+    entry.add_to_hass(hass)
+    with patch("custom_components.qui_consomme.add_extra_js_url"):
+        assert await async_setup_component(hass, "http", {})
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    a = hass.states.get("sensor.qui_consomme_right_now").attributes
+    assert a["sources"] == {"heating": ["sensor.heater"]} and a["meters"] == ["sensor.ac_energy"]
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

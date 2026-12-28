@@ -12,6 +12,7 @@
 - **Questions by notification**: "About 2,100 W since 18:24. My guess: hob." One press answers. Only on the phones you choose, only when you are home, with a daily limit.
 - **An algorithm that feeds itself**: your answers, plus the draws that a measurement already proves, train a small model that runs entirely in Home Assistant. The more you answer, the less it asks.
 - **Two cards**, added to the card picker automatically: the split (donut, hour by hour, live) and every big draw with its answer.
+- **Every appliance on a click**: open a use to see its appliances, their kWh over the period and their power right now, marked as measured, estimated or answered by you.
 - **Late answers count**: an answer given the next day moves the energy to the right use, at the right hour.
 
 Nothing leaves your home: no cloud, no account, no Python dependency.
@@ -22,6 +23,8 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 2. Download **Qui Consomme**, then restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Qui Consomme**.
 4. On a dashboard, add the cards **Qui Consomme** and **Qui Consomme: draws**.
+
+**To update**: in HACS, open **Qui Consomme** and press **Update** (menu → **Update information** if it does not show yet), restart Home Assistant, then reload the page or close and reopen the app. Your settings, answers and history are kept.
 
 The setup is a six-screen questionnaire, already filled in from the names of your sensors: meter, measured appliances, clues, costs, questions, then a check. It refuses a sensor used twice or without a value, lists the plugs it could not sort, and tells you what is missing. Change anything later with **Configure**.
 
@@ -80,6 +83,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 - **Questions par notification**, seulement sur les téléphones choisis, seulement quand vous êtes là, avec un maximum par jour.
 - **Un algorithme qui s'alimente tout seul** : vos réponses et les appels déjà prouvés par une mesure entraînent un petit modèle, qui tourne entièrement chez vous. Plus vous répondez, moins il demande.
 - **Deux cartes** ajoutées d'office au sélecteur de cartes.
+- **Chaque appareil au clic** : ouvrez un usage pour voir ses appareils, leurs kWh sur la période et leurs watts en ce moment, avec l'origine du chiffre (mesuré, estimé ou votre réponse).
 - **Répondre après coup** corrige les totaux, à la bonne heure.
 
 ### Installation
@@ -87,7 +91,9 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 1. Dans HACS, ouvrez le menu puis **Dépôts personnalisés**. Ajoutez `https://github.com/inoxas78/qui-consomme` avec le type **Intégration**.
 2. Téléchargez **Qui Consomme**, puis redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → Qui Consomme**.
-4. Sur un tableau de bord, ajoutez les cartes **Qui Consomme** et **Qui Consomme: draws**.
+4. Sur un tableau de bord, ajoutez les cartes **Qui Consomme** et **Qui Consomme : appels**.
+
+**Mettre à jour** : dans HACS, ouvrez **Qui Consomme** et appuyez sur **Mettre à jour** (menu → **Mettre à jour les informations** si rien n'apparaît), redémarrez Home Assistant, puis rechargez la page ou fermez et rouvrez l'application. Vos réglages, vos réponses et votre historique sont conservés.
 
 L'installation est un questionnaire en six écrans, déjà rempli d'après le nom de vos capteurs : compteur, appareils mesurés, indices, coûts, questions, puis vérification. Il refuse un capteur utilisé deux fois ou sans valeur, liste les prises qu'il n'a pas su ranger et dit ce qui manque. Tout se change ensuite avec **Configurer**.
 

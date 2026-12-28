@@ -10,7 +10,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import QuiConsommeEntry
-from .const import CATEGORIES, DOMAIN
+from .const import CATEGORIES, CONF_AC_METERS, DOMAIN, MEASURED
 from .entity import Base
 from .hub import Hub
 
@@ -81,7 +81,7 @@ class Live(Base, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _attr_suggested_display_precision = 0
-    _unrecorded_attributes = frozenset({"watts", "names", "entities", "integration", "currency"})
+    _unrecorded_attributes = frozenset({"watts", "names", "entities", "sources", "meters", "integration", "currency"})
 
     def __init__(self, hub: Hub) -> None:
         super().__init__(hub, "live")
@@ -99,6 +99,9 @@ class Live(Base, SensorEntity):
             "watts": {c: round(x) for c, x in self.hub.engine.watts.items()},
             "names": {c: self.hub.names[c] for c in CATEGORIES},
             "entities": {c: [reg.async_get_entity_id("sensor", DOMAIN, f"{uid}_{c}_{k}") for k in ("energy", "cost")] for c in CATEGORIES},
+            # what the card opens on a click: the sensors chosen for each use
+            "sources": {c: list(self.hub.conf[c]) for c in MEASURED if self.hub.conf.get(c)},
+            "meters": list(self.hub.conf.get(CONF_AC_METERS) or []),
         }
 
 
