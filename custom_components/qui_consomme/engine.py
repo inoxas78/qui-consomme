@@ -63,6 +63,9 @@ class Engine:
         self._read = {}                   # last value of each measured sensor
         self._jumps = []                  # moves of these sensors, waiting to be judged
         self._line = deque(maxlen=WINDOW // 10)
+        # an import meter that never moves in time (a supplier's web site) cannot be waited for
+        self.meter_ok = bool(e.get("meter_ok", sum(self.cost.values()) > 0))
+        self._waited = [0.0, None]        # kWh used, and since when, without a usable step
         self._debt = {}                   # (from, to) -> kWh put in the wrong use, paid back on the next steps
 
     def state(self) -> dict:
@@ -70,7 +73,7 @@ class Engine:
             "kwh": self.kwh, "cost": self.cost, "battery_kwh": self.battery_kwh, "battery_cost": self.battery_cost,
             "base": self.base, "blocks": list(self.blocks), "meters": self.meters, "imported": self.imported,
             "calls": list(self.calls), "learner": self.learner.state(),
-            "slow": self.slow,
+            "slow": self.slow, "meter_ok": self.meter_ok,
         }
 
     # -- one step -----------------------------------------------------------
@@ -274,8 +277,20 @@ class Engine:
                 return
             step = imported - self.imported if self.imported is not None else 0.0
             self.imported = imported
-            if not 0 < step < 5:
-                return
+            used = sum(self._share.values())
+            w = self._waited
+            w[1] = w[1] or self._t
+            waited = w[0] + used
+            # a step must look like what was used meanwhile, whatever the resolution of the meter
+            if 0 < step < 5 and (self.meter_ok or step <= 1.5 * waited + 0.2):
+                self.meter_ok, self._waited = True, [0.0, self._t]
+            else:
+                if self.meter_ok and waited > 30 and self._t - w[1] > 2 * 86400:
+                    self.meter_ok = False     # it has stopped working (two days: the sun can hide it for one)
+                if self.meter_ok or waited < 2 or self._t - w[1] < 3600:
+                    return
+                w[0] += used                  # billed from the power, until the meter proves useful
+                step = used
             amount = step * self._price
         else:
             step = sum(self._share.values())

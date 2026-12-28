@@ -51,6 +51,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def review(call: ServiceCall) -> dict:
         return await hub().async_review()
 
+    async def fill_costs(call: ServiceCall) -> dict:
+        return await hub().async_fill_costs()
+
     async def add_sensor(call: ServiceCall) -> None:
         await hub().new.async_add(call.data["entity_id"], call.data.get("use"))
 
@@ -67,6 +70,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "review", review, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "add_sensor", add_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id, vol.Optional("use"): vol.In(MEASURED)}))
     hass.services.async_register(DOMAIN, "ignore_sensor", ignore_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id}))
+    hass.services.async_register(DOMAIN, "fill_costs", fill_costs, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "find_sensors", find_sensors, supports_response=SupportsResponse.OPTIONAL)
     return True
 

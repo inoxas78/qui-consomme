@@ -47,7 +47,7 @@ The only required sensor is the total power of the house, solar and battery incl
 | Air conditioners, and their energy meters | Avoids mistaking them for an appliance |
 | Cold water flow | Recognises the dishwasher by the way it fills up |
 | Oven temperature | Proves the oven is on |
-| Price and grid import meter | Real costs, solar and dynamic tariffs included |
+| Price and grid import meter | Real costs, solar and dynamic tariffs included. The import meter must be a live one: leave it empty for data from a supplier's web site |
 
 ## The network map
 
@@ -117,6 +117,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 | `qui_consomme.test_question` | Send a test question; the answer is not learnt |
 | `qui_consomme.add_sensor`, `ignore_sensor` | Follow or ignore a new appliance |
 | `qui_consomme.find_sensors` | Offer every power sensor not followed yet, even an old one |
+| `qui_consomme.fill_costs` | Price, with your fixed price, the past hours left without a cost (31 days at most, not for solar homes) |
 | `qui_consomme.review` | Read the past draws again and correct those caused by a late sensor (runs by itself once after the update to 0.4.0) |
 
 ---

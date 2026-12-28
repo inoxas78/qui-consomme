@@ -221,3 +221,28 @@ async def test_the_past_is_read_again(recorder_mock, hass, freezer):
     assert (await hub.async_review())["read"] == 0 and call["category"] == "cooking"
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_missing_costs_are_filled_once(hass, hub):
+    from datetime import timedelta
+
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.models import StatisticMeanType
+    from homeassistant.components.recorder.statistics import async_import_statistics, statistics_during_period
+
+    end = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    hours = [end - timedelta(hours=h) for h in (5, 4, 3, 2)]
+    energy, cost = "sensor.qui_consomme_heating_cooling", "sensor.qui_consomme_heating_cooling_cost"
+    assert hass.states.get(energy) and hass.states.get(cost)
+    for entity, unit, unit_class, sums in ((energy, "kWh", "energy", (0, 2, 5, 6)), (cost, hass.config.currency, None, (0, 0, 0, 0.5))):
+        meta = {"mean_type": StatisticMeanType.NONE, "has_sum": True, "name": None, "source": "recorder", "statistic_id": entity,
+                "unit_of_measurement": unit, "unit_class": unit_class}
+        async_import_statistics(hass, meta, [{"start": h, "state": s, "sum": s} for h, s in zip(hours, sums)])
+    rec = get_instance(hass)
+    await rec.async_block_till_done()
+    out = await hass.services.async_call(DOMAIN, "fill_costs", {}, blocking=True, return_response=True)
+    assert out == {"hours": 2, "cost": 1.0}                    # 2 + 3 kWh at 0.2; the last hour already had its cost
+    await rec.async_block_till_done()
+    q = await rec.async_add_executor_job(statistics_during_period, hass, hours[0], None, {cost}, "hour", None, {"sum"})
+    assert [round(x["sum"], 2) for x in q[cost]] == [0, 0.4, 1.0, 1.5]
+    assert (await hass.services.async_call(DOMAIN, "fill_costs", {}, blocking=True, return_response=True))["hours"] == 0

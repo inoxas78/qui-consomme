@@ -54,7 +54,7 @@
         },
         "data_description": {
           "price": "For a variable tariff.",
-          "grid_import_energy": "When set, costs follow what you really buy from the grid."
+          "grid_import_energy": "When set, costs follow what you really buy from the grid. Useful with solar panels or a battery. It must be a live meter: leave empty for data from a supplier's web site (Hydro-Québec, Enedis...)."
         }
       },
       "questions": {
@@ -144,7 +144,7 @@
         },
         "data_description": {
           "price": "For a variable tariff.",
-          "grid_import_energy": "When set, costs follow what you really buy from the grid."
+          "grid_import_energy": "When set, costs follow what you really buy from the grid. Useful with solar panels or a battery. It must be a live meter: leave empty for data from a supplier's web site (Hydro-Québec, Enedis...)."
         }
       },
       "questions": {
@@ -396,6 +396,12 @@
     },
     "bad_new": {
       "message": "Choose a use and an existing power sensor."
+    },
+    "meter_slow": {
+      "message": "⚠️ {name} has not moved for more than an hour. This field needs a live meter; for a supplier's web site, leave it empty"
+    },
+    "no_fixed_price": {
+      "message": "A fixed price per kWh is needed in the settings, without a price sensor."
     }
   },
   "services": {
@@ -458,6 +464,10 @@
     "find_sensors": {
       "name": "Find the appliances not followed",
       "description": "Proposes on the card every power sensor that is not followed yet, even an old one."
+    },
+    "fill_costs": {
+      "name": "Fill in the missing costs",
+      "description": "Prices with your fixed price the hours already counted in kWh but left without a cost, over 31 days at most. Not to be used with solar panels."
     }
   }
 }

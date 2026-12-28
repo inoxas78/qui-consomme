@@ -127,3 +127,44 @@ def test_missing_total_changes_nothing_and_state_survives():
     e.tick(h.t + 10, 20, {"total": None}, 10)
     assert e.kwh == k
     assert Engine(e.state()).kwh == k
+
+
+def daily(start=500.0):
+    """A supplier's web site: the day before, in one go."""
+    return lambda i: start + 48.0 * (i // 8640)
+
+
+def test_a_meter_updated_once_a_day_does_not_block_the_costs():
+    h = House()
+    e = h.run(3 * 86400, 1750, imported=daily())
+    assert not e.meter_ok
+    assert sum(e.cost.values()) == pytest.approx(h.total * 0.2, rel=0.05)
+
+
+def test_a_live_meter_hidden_by_the_sun_is_waited_for():
+    h = House()
+    m = {"x": 100.0}
+
+    def imported(i):
+        if i < 720 and i % 36 == 0:
+            m["x"] += 0.1
+        return round(m["x"], 1)
+
+    e = h.run(2 * 3600, 1000, imported=imported)
+    before = sum(e.cost.values())
+    assert e.meter_ok and before > 0
+    e = h.run(10 * 3600, 1000, imported=lambda i: round(m["x"], 1))      # solar covers everything: nothing is bought
+    assert sum(e.cost.values()) == pytest.approx(before, abs=0.03)
+    assert Engine(e.state()).meter_ok
+
+
+def test_a_meter_counting_whole_kwh_is_fine():
+    h = House()
+    m = {"kwh": 0.0}
+
+    def imported(i):
+        m["kwh"] += 1250 / 360000
+        return 900 + int(m["kwh"])
+
+    e = h.run(8 * 3600, 1000, imported=imported)
+    assert e.meter_ok and sum(e.cost.values()) == pytest.approx(h.total * 0.2, abs=0.25)

@@ -351,6 +351,28 @@ class Hub:
             if ids[cat, "cost"] and cost:
                 rec.async_adjust_statistics(ids[cat, "cost"], start, sign * cost, self.hass.config.currency)
 
+    async def async_fill_costs(self) -> dict:
+        """Hours counted in kWh but never priced: price them with the fixed price of the settings."""
+        price = self.conf.get(CONF_FIXED_PRICE)
+        if price is None or self.conf.get(CONF_PRICE):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_fixed_price")
+        reg, rec, now = er.async_get(self.hass), get_instance(self.hass), dt_util.utcnow()
+        ids = {c: [reg.async_get_entity_id("sensor", DOMAIN, f"{self.entry.entry_id}_{c}_{k}") for k in ("energy", "cost")] for c in CATEGORIES}
+        end = now.replace(minute=0, second=0, microsecond=0)
+        stats = await rec.async_add_executor_job(
+            statistics_during_period, self.hass, end - timedelta(days=31), end, {i for q in ids.values() for i in q if i}, "hour", None, {"change"})
+        paid = {q["start"] for c in ids for q in stats.get(ids[c][1], []) if abs(q.get("change") or 0) > 1e-6}
+        hours, total = set(), 0.0
+        for energy, cost in ids.values():
+            rows = {q["start"] for q in stats.get(cost, [])}
+            for q in stats.get(energy, []):
+                kwh = q.get("change") or 0
+                if kwh > 0 and q["start"] in rows and q["start"] not in paid:
+                    rec.async_adjust_statistics(cost, dt_util.utc_from_timestamp(q["start"]), kwh * price, self.hass.config.currency)
+                    hours.add(q["start"])
+                    total += kwh * price
+        return {"hours": len(hours), "cost": round(total, 2)}
+
     def inputs(self) -> list[dict]:
         """Every entity the analysis reads, and what for: the network card draws exactly this."""
         c, out = self.conf, []

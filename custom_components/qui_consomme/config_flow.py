@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, selector as sel
 from homeassistant.helpers.translation import async_get_translations
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AC_METERS, CONF_BATTERY, CONF_CLIMATES, CONF_CUSTOM, CONF_FIXED_PRICE, CONF_FROM, CONF_IMPORT, CONF_KITCHEN, CONF_MAX,
@@ -162,6 +163,9 @@ class _Steps:
             lines.append(text(good if n.get(key) else miss))
         if not n.get(CONF_CLIMATES) and not n.get(CONF_AC_METERS) and not n.get("heating"):
             lines.append(text("no_climate"))
+        meter = get(n[CONF_IMPORT]) if n.get(CONF_IMPORT) else None
+        if meter and (dt_util.utcnow() - meter.last_changed).total_seconds() > 3600:
+            lines.append(text("meter_slow", name=meter.name))
         lines.append(text("has_price" if n.get(CONF_PRICE) or n.get(CONF_FIXED_PRICE) is not None else "no_price"))
         return {"summary": "\n".join(f"- {x}" for x in lines)}
 

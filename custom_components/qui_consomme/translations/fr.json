@@ -54,7 +54,7 @@
         },
         "data_description": {
           "price": "Pour un tarif variable (heures creuses, Tempo...).",
-          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
+          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau. Utile avec du solaire ou une batterie. Il faut un compteur en direct : laissez vide pour les données d'un site de fournisseur (Hydro-Québec, Enedis...)."
         }
       },
       "questions": {
@@ -144,7 +144,7 @@
         },
         "data_description": {
           "price": "Pour un tarif variable (heures creuses, Tempo...).",
-          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau."
+          "grid_import_energy": "S'il est renseigné, les coûts suivent ce que vous achetez vraiment au réseau. Utile avec du solaire ou une batterie. Il faut un compteur en direct : laissez vide pour les données d'un site de fournisseur (Hydro-Québec, Enedis...)."
         }
       },
       "questions": {
@@ -396,6 +396,12 @@
     },
     "bad_new": {
       "message": "Choisissez un usage et un capteur de puissance qui existe."
+    },
+    "meter_slow": {
+      "message": "⚠️ {name} n'a pas bougé depuis plus d'une heure. Ce champ attend un compteur en direct ; pour un site de fournisseur, laissez-le vide"
+    },
+    "no_fixed_price": {
+      "message": "Il faut un prix fixe du kWh dans les réglages, sans capteur de prix."
     }
   },
   "services": {
@@ -458,6 +464,10 @@
     "find_sensors": {
       "name": "Chercher les appareils non suivis",
       "description": "Propose sur la carte tous les capteurs de puissance qui ne sont pas encore suivis, même anciens."
+    },
+    "fill_costs": {
+      "name": "Compléter les coûts manquants",
+      "description": "Calcule avec votre prix fixe le coût des heures déjà comptées en kWh mais restées sans coût, sur 31 jours au plus. À ne pas utiliser avec des panneaux solaires."
     }
   }
 }

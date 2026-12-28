@@ -49,3 +49,4 @@ ignore_sensor:
             - domain: sensor
               device_class: power
 find_sensors:
+fill_costs:
