@@ -286,7 +286,7 @@ class Network extends Base {
   size() {
     const z = this.$("z"), W = z.clientWidth, H = z.clientHeight; if (!this.N || !W || !H) return;
     // first known size, or a rotated screen: lay everything out again
-    if (!this.q || Math.abs(Math.log(W / H / this.q)) > 0.3) { this.q = W / H; this.moved = false; for (const n of this.N.values()) n.x = n.y = undefined; this.layout(); this.paint(); } else if (!this.moved) this.fit();
+    if (!this.q || Math.abs(Math.log(W / H / this.q)) > 0.3) { this.q = W / H; this.moved = false; for (const n of this.N.values()) n.x = n.y = undefined; this.arrange(); this.paint(); } else if (!this.moved) this.fit();
   }
   tint(u) { return COL[u] ? this.col(u) : u === "total" ? (this.k ? "#22b8dc" : "#0284a8") : this.k ? "#aab4c0" : "#5b6470"; }
   mute(e) { const s = this._h.states[e]; return !s || s.state === "unavailable" || s.state === "unknown"; }
@@ -340,9 +340,10 @@ class Network extends Base {
     node("S", { n: t.learn, t: "o", u: "hub", ic: "mdi:school", r: 21, v: t.learnt.replace("{n}", A.answers), d: t.learnd }); link("S", "C", "hub", { s: 1 });
     const old = this.N; this.N = N; this.L = [...L.values()];
     if (old) for (const n of N.values()) { const v = old.get(n.id); if (v) { n.x = v.x; n.y = v.y; } }
-    this.layout(); this.paint();
+    this.arrange(); this.paint();
   }
-  layout() {
+  // not "layout": Home Assistant writes a property of that name on every card
+  arrange() {
     const N = this.N, kids = {}; for (const l of this.L) (kids[l.b] = kids[l.b] || []).push(l.a);
     const c = N.get("C"), fresh = c.x === undefined; c.x = c.y = 0;
     const ring = [...new Set((kids.C || []).concat(this.L.filter((l) => l.a === "C").map((l) => l.b)))].map((i) => N.get(i)).sort((a, b) => (a.id < b.id ? -1 : 1));

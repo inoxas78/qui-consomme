@@ -166,3 +166,13 @@ async def test_after_a_restart_and_with_the_option_off(recorder_mock, hass, free
     await wait(hass, freezer, 240)
     assert len(sent) == 1 and len(entry.runtime_data.new.pending) == 2
     await close(hass, entry)
+
+
+def test_cards_leave_the_names_home_assistant_writes():
+    """Home Assistant sets these properties on every card: a method of that name would vanish."""
+    import re
+    from pathlib import Path
+    js = (Path(__file__).parent.parent / "custom_components/qui_consomme/frontend/cards.js").read_text()
+    methods = set(re.findall(r"^  (\w+)\([^)]*\) \{", js, re.M))
+    assert "arrange" in methods
+    assert not methods & {"layout", "preview", "editMode", "isPanel", "lovelace", "narrow", "index", "config"}
