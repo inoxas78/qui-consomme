@@ -3,12 +3,12 @@ const COL = { water_heating: ["#257de0", "#338ced", "mdi:water-boiler"], heating
 const IDS = Object.keys(COL);
 const TXT = {
   fr: { day: "Jour", week: "Semaine", month: "Mois", today: "Aujourd'hui", yesterday: "Hier", prev: "Période précédente", next: "Période suivante", none: "Aucune donnée pour cette période.", now: "En ce moment", hours: "Heure par heure", days: "Jour par jour", hint: "kWh, touchez une barre pour le détail", load: "Chargement…", miss: "Installez et configurez l'intégration Qui Consomme.", draws: "Appel par appel", intro: "Chaque gros appel de courant d'au moins 2 minutes. Votre réponse fait foi, corrige les totaux et entraîne l'algorithme.", todo: "À préciser", done: "Répondus", all: "Tous", guess: "Mon idée", you: "Vous", choose: "Choisir…", clear: "Effacer ma réponse", empty: "Rien à préciser.", right: "de bonnes réponses", ans: "réponses apprises", auto: "exemples appris seuls", sure: "sûr à", judged: "sur les {n} dernières, jugées avant d'apprendre",
-    proof: { water: "reconnu à son remplissage d'eau", oven: "le four est chaud", kitchen: "quelqu'un en cuisine", climate: "les clims tournent, démarrage progressif", plug: "retard d'une prise mesurée" }, guessed: "d'après la forme de l'appel",
-    detail: "Lecture du détail…", nodetail: "Détail indisponible pour cette période.", measured: "mesuré", estimated: "estimé", nohist: "mesuré, sans historique", nowW: "en ce moment", more: "Voir les {n} autres", running: "en cours", toname: "Gros appels à préciser", yours: "votre réponse", some: "dont {n} selon vous", one: "1 appel", many: "{n} appels",
+    proof: { water: "reconnu à son remplissage d'eau", oven: "le four est chaud", kitchen: "quelqu'un en cuisine", climate: "les clims tournent, démarrage progressif", plug: "retard d'une prise mesurée", late: "relevé tardif d'un appareil mesuré" }, guessed: "d'après la forme de l'appel",
+    detail: "Lecture du détail…", nodetail: "Détail indisponible pour cette période.", measured: "mesuré", estimated: "estimé", nohist: "mesuré, sans historique", nowW: "en ce moment", novalue: "sans valeur", idle: "{n} autres à l'arrêt", idle1: "1 autre à l'arrêt", more: "Voir les {n} autres", running: "en cours", toname: "Gros appels à préciser", yours: "votre réponse", some: "dont {n} selon vous", one: "1 appel", many: "{n} appels",
     rest: { heating: "Chauffage non mesuré", water_heating: "Eau chaude non mesurée", cooking: "Cuisson non détaillée", laundry: "Lavage non détaillé", cooling: "Frigo et petits moteurs, non mesurés", multimedia: "Non mesuré", lighting: "Éclairage non mesuré", standby: "Fond jamais éteint : box, réseau, veilles…", car: "Non mesuré", other: "Non identifié" } },
   en: { day: "Day", week: "Week", month: "Month", today: "Today", yesterday: "Yesterday", prev: "Previous period", next: "Next period", none: "No data for this period.", now: "Right now", hours: "Hour by hour", days: "Day by day", hint: "kWh, touch a bar for details", load: "Loading…", miss: "Install and set up the Qui Consomme integration.", draws: "Draw by draw", intro: "Every big draw of at least 2 minutes. Your answer is final, corrects the totals and trains the algorithm.", todo: "To identify", done: "Answered", all: "All", guess: "My guess", you: "You", choose: "Choose…", clear: "Clear my answer", empty: "Nothing to identify.", right: "right guesses", ans: "answers learnt", auto: "examples learnt alone", sure: "sure at", judged: "over the last {n}, judged before learning",
-    proof: { water: "recognised by its water filling", oven: "the oven is hot", kitchen: "someone in the kitchen", climate: "air conditioning running, smooth start", plug: "delay of a measured plug" }, guessed: "from the shape of the draw",
-    detail: "Reading the details…", nodetail: "No details for this period.", measured: "measured", estimated: "estimated", nohist: "measured, no history", nowW: "right now", more: "Show {n} more", running: "running", toname: "Big draws to identify", yours: "your answer", some: "{n} from your answers", one: "1 draw", many: "{n} draws",
+    proof: { water: "recognised by its water filling", oven: "the oven is hot", kitchen: "someone in the kitchen", climate: "air conditioning running, smooth start", plug: "delay of a measured plug", late: "late reading of a measured appliance" }, guessed: "from the shape of the draw",
+    detail: "Reading the details…", nodetail: "No details for this period.", measured: "measured", estimated: "estimated", nohist: "measured, no history", nowW: "right now", novalue: "no value", idle: "{n} others idle", idle1: "1 other idle", more: "Show {n} more", running: "running", toname: "Big draws to identify", yours: "your answer", some: "{n} from your answers", one: "1 draw", many: "{n} draws",
     rest: { heating: "Heating, not measured", water_heating: "Hot water, not measured", cooking: "Cooking, no details", laundry: "Laundry, no details", cooling: "Fridge and small motors, not measured", multimedia: "Not measured", lighting: "Lighting, not measured", standby: "Always on: router, network, standby…", car: "Not measured", other: "Unidentified" } },
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -121,10 +121,14 @@ class Usage extends Base {
     return n.replace(/\s+(power|puissance|energy|énergie)$/i, "") || n;
   }
   liveOf(i) {
-    const L = (this.S.attributes.sources?.[i] || []).map((e) => ({ n: this.label(e), e, w: this.watt(e), m: this.t.measured })).filter((x) => x.w >= 0.5);
+    const L = (this.S.attributes.sources?.[i] || []).map((e) => ({ n: this.label(e), e, w: this.watt(e), m: isNaN(parseFloat(this._h.states[e]?.state)) ? this.t.novalue : this.t.measured })).filter((x) => x.w >= 0.5 || x.m === this.t.novalue);
     const r = (this._w?.[i] || 0) - L.reduce((s, x) => s + x.w, 0);
     if (r > 5) L.push({ n: ["cooking", "laundry"].includes(i) ? `${this.S.attributes.names[i]}, ${this.t.running}` : this.t.rest[i], w: r, m: this.t.estimated });
     return L.sort((a, b) => b.w - a.w);
+  }
+  idle(i) {
+    const n = (this.S.attributes.sources?.[i] || []).filter((e) => this.watt(e) < 0.5 && !isNaN(parseFloat(this._h.states[e]?.state))).length;
+    return n ? `<div class=dl><span><small>${n > 1 ? this.t.idle.replace("{n}", n) : this.t.idle1}</small></span><span></span></div>` : "";
   }
   async detail(i) {
     const t = this.t, [a0, b] = this.range(), a = new Date(Math.max(a0, this.D.from)), now = Date.now(), L = [], A = this.S.attributes;
@@ -173,7 +177,7 @@ class Usage extends Base {
     const m = z.querySelector("[data-more]"); if (m) m.onclick = () => { this.full = k; this.open(i); };
   }
   line(x) {
-    const g = x.e ? "button" : "div", w = x.w >= 0.5 ? this.num(x.w, x.w < 10 ? 1 : 0) + " W" : "";
+    const g = x.e ? "button" : "div", w = x.w >= 0.5 ? this.num(x.w, x.w < 10 ? 1 : 0) + " W" : x.k === undefined && x.m === this.t.novalue ? "–" : "";
     return `<${g} class=dl${x.e ? ` data-e="${esc(x.e)}"` : ""}><span>${esc(x.n)}<small>${esc(x.m)}</small></span><span>${x.k === undefined ? w : this.kwh(x.k) + (w ? `<small>${w} ${this.t.nowW}</small>` : "")}</span></${g}>`;
   }
   links(z) { z.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: b.dataset.e } })))); }
@@ -197,7 +201,7 @@ class Usage extends Base {
   }
   live() {
     const W = this._w, N = this.S.attributes.names, o = IDS.filter((i) => W[i] >= 1).sort((a, b) => W[b] - W[a]);
-    this.$("l").innerHTML = `<h3>${this.t.now} · ${this.num(+this.S.state || 0, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<button class=li data-l=${i} aria-expanded=${this.sl === i}><span><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])}</span><span>${this.num(W[i], 0)} W</span></button>${this.sl === i ? `<div class=dv>${this.liveOf(i).map((x) => this.line(x)).join("")}</div>` : ""}`).join("")}`;
+    this.$("l").innerHTML = `<h3>${this.t.now} · ${this.num(+this.S.state || 0, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<button class=li data-l=${i} aria-expanded=${this.sl === i}><span><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])}</span><span>${this.num(W[i], 0)} W</span></button>${this.sl === i ? `<div class=dv>${this.liveOf(i).map((x) => this.line(x)).join("")}${this.idle(i)}</div>` : ""}`).join("")}`;
     this.links(this.$("l"));
     this.$("l").querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { this.sl = this.sl === b.dataset.l ? null : b.dataset.l; this.live(); }));
   }

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import logging
 
 from homeassistant.components.recorder import get_instance
+from homeassistant.components.recorder.history import get_significant_states
 from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy
@@ -29,6 +30,8 @@ _LOGGER = logging.getLogger(__name__)
 ACTION = "mobile_app_notification_action"
 SAVE_EVERY = timedelta(minutes=5)
 MIN_BETWEEN_QUESTIONS = 1200
+REVIEW = 1                          # raise it to read the past again after an update
+REVIEW_DELAY = 180                  # s: leave Home Assistant time to start
 
 
 def number(state: State | None) -> float | None:
@@ -71,12 +74,14 @@ class Hub:
         self._swing: list[float] = []
         self._unsub: list = []
         self._seen = self._count = 0
+        self._reviewed = REVIEW
 
     # -- life ---------------------------------------------------------------
     async def async_load(self) -> None:
         data = await self.store.async_load() or {}
         self.engine = Engine(data.get("engine"))
         self.asking = data.get("asking", True)
+        self._reviewed = data.get("reviewed", 0) if data else REVIEW
         self._seen = self.engine.closed
         t = await async_get_translations(self.hass, self.hass.config.language, "selector", {DOMAIN})
         self.appliances = {k: v[0] for k, v in APPLIANCES.items()} | NOT_KNOWN
@@ -97,6 +102,11 @@ class Hub:
             self.hass.bus.async_listen(ACTION, self._pressed),
             self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._save),
         ]
+        if self._reviewed < REVIEW:
+            async def later(_now) -> None:
+                await self.async_review()
+
+            self._unsub.insert(0, async_call_later(self.hass, REVIEW_DELAY, later))
 
     async def async_stop(self) -> None:
         for off in self._unsub[:-1]:
@@ -106,7 +116,7 @@ class Hub:
         await self._save()
 
     async def _save(self, *_) -> None:
-        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking})
+        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking, "reviewed": self._reviewed})
 
     @callback
     def refresh(self, totals: bool = True) -> None:
@@ -124,13 +134,15 @@ class Hub:
     def read(self) -> dict:
         """Everything the engine needs, right now."""
         get, c = self.hass.states.get, self.conf
-        measured, plugs = {}, []
+        measured, plugs, sensors = {}, [], {}
         for cat in MEASURED:
             for e in c.get(cat) or []:
                 x = max(0.0, number(get(e)) or 0.0)
+                if number(get(e)) is not None:
+                    sensors[e] = (cat, x)
                 measured[cat] = measured.get(cat, 0.0) + x
                 plugs.append(x)
-        v = {"total": number(get(c[CONF_POWER])), "measured": measured, "plugs": plugs,
+        v = {"total": number(get(c[CONF_POWER])), "measured": measured, "plugs": plugs, "sensors": sensors,
              "swing": max(self._swing) - min(self._swing) if self._swing else 0.0}
         del self._swing[:-1]
         if c.get(CONF_AC_METERS):
@@ -142,6 +154,8 @@ class Hub:
             )
         if c.get(CONF_KITCHEN) and (s := get(c[CONF_KITCHEN])) and s.state in ("on", "off"):
             v["kitchen"] = s.state == "on"
+        people = [s.state for s in self.hass.states.async_all("person") if s.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)]
+        v["empty"] = bool(people) and STATE_HOME not in people
         for key, conf in (("water", CONF_WATER), ("oven", CONF_OVEN), ("battery", CONF_BATTERY)):
             if c.get(conf):
                 v[key] = number(get(c[conf]))
@@ -248,6 +262,48 @@ class Hub:
         self._move(self.engine.clear(ident))
         await self._save()
         self.refresh()
+
+    # -- the past -----------------------------------------------------------
+    async def async_review(self) -> dict:
+        """Read the past draws again: some were heaters whose sensor spoke too late."""
+        names = {e: cat for cat in MEASURED for e in self.conf.get(cat) or []}
+        house, eng, now = self.conf[CONF_POWER], self.engine, dt_util.utcnow().timestamp()
+        # a real answer, or a proof, is never questioned
+        todo = [c for c in eng.calls if c["answer"] in (None, UNKNOWN) and not c["proof"] and c.get("shape") and now - c["end"] < 10 * 86400]
+        seen: dict[int, dict] = {}
+        moved: list[dict] = []
+
+        def fetch(call: dict) -> dict:
+            a, b = (dt_util.utc_from_timestamp(x) for x in (call["id"] - 120, call["end"] + 120))
+            found = get_significant_states(self.hass, a, b, [house, *names], None, True, False, False, False)
+            return {e: [(s.last_updated.timestamp(), x) for s in q if (x := number(s)) is not None] for e, q in found.items()}
+
+        def settle(call: dict, cat: str, proof: str | None) -> None:
+            old = call["category"]
+            if change := eng.settle(call, cat, proof):
+                moved.append(change)
+            _LOGGER.debug("Draw of %s: %s -> %s", call["id"], old, cat)
+
+        left = []
+        for call in todo if names else ():
+            q = seen[call["id"]] = await get_instance(self.hass).async_add_executor_job(fetch, call)
+            if cat := eng.review(call, {e: (names[e], p) for e, p in q.items() if e in names}, q.get(house, [])):
+                settle(call, cat, "late")
+            else:
+                left.append(call)
+        # the shortest ones stopped before the sensor could speak
+        for call in left:
+            at = {e: p[0][1] for e, p in seen[call["id"]].items() if e in names and p}
+            if call["answer"] is None and (cat := eng.expected(call["median"], call["seconds"], at)):
+                settle(call, cat, None)
+        for change in moved:
+            self._move(change)
+        self._reviewed = REVIEW
+        await self._save()
+        self.refresh()
+        kwh = round(sum(m["call"]["wh"] for m in moved) / 1000.0, 2)
+        _LOGGER.info("%s past draws read again, %s corrected (%s kWh)", len(todo), len(moved), kwh)
+        return {"read": len(todo), "corrected": len(moved), "kwh": kwh}
 
     @callback
     def _move(self, change: dict | None) -> None:

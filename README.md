@@ -13,6 +13,7 @@
 - **An algorithm that feeds itself**: your answers, plus the draws that a measurement already proves, train a small model that runs entirely in Home Assistant. The more you answer, the less it asks.
 - **Two cards**, added to the card picker automatically: the split (donut, hour by hour, live) and every big draw with its answer.
 - **Every appliance on a click**: open a use to see its appliances, their kWh over the period and their power right now, marked as measured, estimated or answered by you.
+- **Slow sensors are understood**: thermostats read through a cloud (Neviweb, Hilo...) speak minutes after the meter. Their heaters are recognised and no longer taken for cooking.
 - **Late answers count**: an answer given the next day moves the energy to the right use, at the right hour.
 
 Nothing leaves your home: no cloud, no account, no Python dependency.
@@ -72,6 +73,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 | `qui_consomme.answer` | Answer for a draw: `id`, `appliance` |
 | `qui_consomme.clear_answer` | Forget an answer given by mistake |
 | `qui_consomme.test_question` | Send a test question; the answer is not learnt |
+| `qui_consomme.review` | Read the past draws again and correct those caused by a late sensor (runs by itself once after the update to 0.3.1) |
 
 ---
 
@@ -83,6 +85,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 - **Questions par notification**, seulement sur les téléphones choisis, seulement quand vous êtes là, avec un maximum par jour.
 - **Un algorithme qui s'alimente tout seul** : vos réponses et les appels déjà prouvés par une mesure entraînent un petit modèle, qui tourne entièrement chez vous. Plus vous répondez, moins il demande.
 - **Deux cartes** ajoutées d'office au sélecteur de cartes.
+- **Les capteurs lents sont compris** : les thermostats lus par internet (Neviweb, Hilo...) parlent plusieurs minutes après le compteur. Leurs radiateurs sont reconnus et ne passent plus pour de la cuisson.
 - **Chaque appareil au clic** : ouvrez un usage pour voir ses appareils, leurs kWh sur la période et leurs watts en ce moment, avec l'origine du chiffre (mesuré, estimé ou votre réponse).
 - **Répondre après coup** corrige les totaux, à la bonne heure.
 

@@ -388,6 +388,10 @@
     "test_question": {
       "name": "Send a test question",
       "description": "The answer is not learnt."
+    },
+    "review": {
+      "name": "Read past draws again",
+      "description": "Corrects the draws caused by a late sensor, over the last 10 days at most. Your answers are left alone. Runs by itself once after the update."
     }
   }
 }

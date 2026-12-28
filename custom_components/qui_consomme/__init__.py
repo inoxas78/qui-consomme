@@ -10,7 +10,7 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
@@ -48,10 +48,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def test(call: ServiceCall) -> None:
         await hub().async_test_question()
 
+    async def review(call: ServiceCall) -> dict:
+        return await hub().async_review()
+
     ident = vol.All(vol.Coerce(int), vol.Range(min=1))
     hass.services.async_register(DOMAIN, "answer", answer, vol.Schema({vol.Required("id"): ident, vol.Required("appliance"): cv.string}))
     hass.services.async_register(DOMAIN, "clear_answer", clear, vol.Schema({vol.Required("id"): ident}))
     hass.services.async_register(DOMAIN, "test_question", test)
+    hass.services.async_register(DOMAIN, "review", review, supports_response=SupportsResponse.OPTIONAL)
     return True
 
 

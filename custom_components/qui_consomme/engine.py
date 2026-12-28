@@ -15,6 +15,9 @@ COOLING_MAX = 300.0  # W: fridges and dehumidifiers; more than that is not ident
 BASE_MAX = 600.0     # W: the floor that never stops cannot be believed above this
 DISH_POWER = 2000.0  # W: heating element of a dishwasher
 QUESTION_DELAY = 120
+SETTLE = 60          # s: time left to the meter and to a sensor to agree
+LATE_JUMP = 100.0    # W: smaller moves of a sensor are not studied
+WINDOW = 1500        # s: a reading older than that is not expected any more
 
 
 def _mid(values):
@@ -55,12 +58,19 @@ class Engine:
         self._plugs = deque(maxlen=12)
         self._dish = {"phase": 0, "n": 0, "gap": 0, "seen": 0.0, "since": 0.0, "wh": 0.0}
         self._dish_power = deque(maxlen=12)
+        # sensors read through a cloud speak minutes after the meter: {name: {n, delay, peak, cat}}
+        self.slow = {k: dict(x) for k, x in e.get("slow", {}).items()}
+        self._read = {}                   # last value of each measured sensor
+        self._jumps = []                  # moves of these sensors, waiting to be judged
+        self._line = deque(maxlen=WINDOW // 10)
+        self._debt = {}                   # (from, to) -> kWh put in the wrong use, paid back on the next steps
 
     def state(self) -> dict:
         return {
             "kwh": self.kwh, "cost": self.cost, "battery_kwh": self.battery_kwh, "battery_cost": self.battery_cost,
             "base": self.base, "blocks": list(self.blocks), "meters": self.meters, "imported": self.imported,
             "calls": list(self.calls), "learner": self.learner.state(),
+            "slow": self.slow,
         }
 
     # -- one step -----------------------------------------------------------
@@ -68,7 +78,7 @@ class Engine:
         """v: total, measured{category: W}, plugs[W], and optional clues.
 
         Clues: climate (bool), ac_meters{name: kWh}, kitchen (bool), water (L/min),
-        oven (°C), battery (W, positive when charging), swing (W), price, imported (kWh).
+        oven (°C), empty (nobody home), sensors{name: (category, W)}, battery (W, positive when charging), swing (W), price, imported (kWh).
         """
         if v.get("total") is None:
             return
@@ -87,6 +97,7 @@ class Engine:
         for c, x in (v.get("measured") or {}).items():
             w[c] += max(0.0, x or 0.0)
         known = sum(w.values())
+        gap = house - known               # negative when a sensor still shows what has stopped
         if known > house > 0:
             w = {c: x * house / known for c, x in w.items()}
             known = house
@@ -105,6 +116,8 @@ class Engine:
         x = min(rest, self.base)
         w["standby"] += x
         rest -= x
+        line = {"t": t, "dt": dt, "gap": gap, "miss": self.base - x, "cooling": 0.0, "other": 0.0, "big": 0.0, "price": self._price * grid}
+        self._line.append(line)
 
         # 3. air conditioners seen through their own energy meters
         for name, value in (v.get("ac_meters") or {}).items():
@@ -143,10 +156,12 @@ class Engine:
         else:
             self._rest.append(rest)
         small = rest - big
-        w["cooling"] += min(small, COOLING_MAX)
-        w["other"] += small - min(small, COOLING_MAX)
-        for c in CATEGORIES:
-            k = w[c] * dt / 3.6e6
+        cooling = min(small, COOLING_MAX)
+        w["cooling"] += cooling
+        w["other"] += small - cooling
+        line.update(cooling=cooling, other=small - cooling, big=big)
+        self._listen(t, v.get("sensors") or {})
+        for c, k in self._repay({c: w[c] * dt / 3.6e6 for c in CATEGORIES}).items():
             self.kwh[c] += k
             self._share[c] = self._share.get(c, 0.0) + k * grid
         if battery > 50:
@@ -157,6 +172,100 @@ class Engine:
             if t - ev["last"] > 180 or t - ev["start"] > 5400:
                 self._close()
         self.watts = w
+
+    # -- late sensors -------------------------------------------------------
+    def _listen(self, t: float, sensors: dict) -> None:
+        """Notice the moves of the measured sensors, then judge them once everything has settled."""
+        moves = []
+        for name, (cat, x) in sensors.items():
+            before = self._read.get(name)
+            if before is not None and abs(x - before) >= LATE_JUMP:
+                moves.append((name, cat, x - before))
+            if name in self.slow:
+                self.slow[name]["peak"] = max(self.slow[name]["peak"], x)
+        # a sensor that comes back after a cut has not moved: it is simply forgotten meanwhile
+        self._read = {name: x for name, (_, x) in sensors.items()}
+        if moves:
+            self._jumps.append((t, moves))
+        while self._jumps and t - self._jumps[0][0] >= SETTLE:
+            self._late(*self._jumps.pop(0))
+
+    def _late(self, t: float, moves: list) -> None:
+        """Did the unexplained power change because a sensor spoke, while the house did not move?"""
+        before = _mid([q["gap"] for q in self._line if t - 70 <= q["t"] <= t - 20])
+        after = _mid([q["gap"] for q in self._line if t + 30 <= q["t"] <= t + SETTLE])
+        explained = before - after
+        up = [m for m in moves if m[2] > 0]
+        down = [m for m in moves if m[2] < 0]
+        for side, sign in ((up, 1), (down, -1)):
+            most = sum(abs(m[2]) for m in side)
+            w = min(explained * sign, most * 1.1)
+            if not side or w < LATE_JUMP or w < 0.5 * most:
+                continue
+            # how long had the house been ahead?
+            past, found = [], False
+            for q in reversed([q for q in self._line if q["t"] < t - 5]):
+                if (q["gap"] - after) * sign < 0.5 * w:
+                    found = True
+                    break
+                past.append(q)
+            wait = t - past[-1]["t"] if past else 0
+            if not found or wait < 70:
+                continue                      # an ordinary delay, or a story that began before we looked
+            for name, cat, x in side:
+                q = self.slow.setdefault(name, {"n": 0, "delay": 0.0, "peak": 0.0, "cat": cat})
+                q.update(n=q["n"] + 1, cat=cat, delay=round(max(q["delay"] * 0.98, wait)), peak=max(q["peak"], abs(x)))
+            cat = max(side, key=lambda m: abs(m[2]))[1]
+            if sign > 0:
+                self._give(cat, w, past)
+            else:                             # it had stopped long ago: what was kept too long belongs to the floor
+                k = sum(min(w, q["miss"]) * q["dt"] for q in past) / 3.6e6
+                self._debt[cat, "standby"] = self._debt.get((cat, "standby"), 0.0) + k
+
+    def _give(self, cat: str, w: float, past: list) -> None:
+        """Hand back to a late sensor the energy that looked unexplained."""
+        ev = self.event
+        for q in past:
+            left = w
+            if ev is not None and q["t"] >= ev["start"] and ev["wh"] > 0:
+                x = min(left, q["big"])
+                wh = min(ev["wh"], x * q["dt"] / 3600.0)
+                cost = ev["cost"] * wh / ev["wh"]
+                ev["wh"] -= wh
+                ev["cost"] -= cost
+                ev["late"][cat] = ev["late"].get(cat, 0.0) + wh
+                ev["late_cost"] += cost
+                self.kwh[cat] += wh / 1000.0
+                self.cost[cat] += cost
+                q["big"] -= x
+                left -= x
+            for c in ("other", "cooling"):
+                x = min(left, q[c])
+                if x > 0:
+                    q[c] -= x
+                    left -= x
+                    self._debt[c, cat] = self._debt.get((c, cat), 0.0) + x * q["dt"] / 3.6e6
+
+    def _repay(self, k: dict) -> dict:
+        """Totals can only grow: what was misplaced is corrected on the next steps."""
+        for (src, dst), owed in list(self._debt.items()):
+            x = min(owed, k[src] * 0.8)
+            k[src] -= x
+            k[dst] += x
+            if owed - x < 1e-6:
+                del self._debt[src, dst]
+            else:
+                self._debt[src, dst] = min(1.0, owed - x)
+        return k
+
+    def expected(self, watts: float, age: float, readings: dict | None = None) -> str | None:
+        """Could this draw be a heater whose sensor has not spoken yet? Returns its use."""
+        readings = self._read if readings is None else readings
+        idle = [q for name, q in self.slow.items() if q["n"] >= 2 and name in readings and readings[name] < 0.3 * q["peak"]]
+        idle = [q for q in idle if age <= q["delay"] + 90]
+        if not idle or watts > 1.15 * sum(q["peak"] for q in idle):
+            return None
+        return max(idle, key=lambda q: q["peak"])["cat"]
 
     # -- costs --------------------------------------------------------------
     def _bill(self, imported, has_meter: bool) -> None:
@@ -258,6 +367,7 @@ class Engine:
                 "start": t, "last": t, "dt": dt, "hour": hour, "ground": ground, "wh": 0.0, "cost": 0.0, "on": 0, "peak": 0.0,
                 "run": 0.0, "longest": 0.0, "xs": [], "oven": 0.0, "n": 0, "climate": 0.0, "kitchen": sum(seen), "nk": len(seen),
                 "step": 0.0, "toggles": 0, "noise": 0, "plug": None, "answer": None, "asked": False,
+                "late": {}, "late_cost": 0.0, "empty": 0,
             }
         kitchen = v.get("kitchen")
         self._kitchen.append(None if kitchen is None else float(kitchen))
@@ -267,6 +377,7 @@ class Engine:
             return
         x = max(0.0, rest - ev["ground"])
         ev["n"] += 1
+        ev["empty"] += bool(v.get("empty"))
         ev["climate"] += self._climate_watts(t, v)
         ev["oven"] = max(ev["oven"], float(v.get("oven") or 0))
         if kitchen is not None:
@@ -317,23 +428,30 @@ class Engine:
         pulsing = ev["toggles"] >= 6 and pace >= 0.4
         there, away = k is not None and k >= 0.25, k is None or k < 0.35
         rule, category, proof, guess = "none", "other", None, None
+        nobody = ev["empty"] > ev["n"] / 2
+        waiting = self.expected(med, s)
+        late = sum(ev["late"].values())
         if ev["plug"] is not None and ev["longest"] <= 70:
             rule, proof = "plug_delay", "plug"
         elif ev["oven"] >= 60:
             rule, category, proof, guess = "oven", "cooking", "oven", "oven"
+        elif late > ev["wh"]:
+            rule, category, proof = "late", max(ev["late"], key=ev["late"].get), "late"
         elif pulsing and there:
             rule, category, proof = "pulse", "cooking", "kitchen"
         elif ev["step"] >= 1000 and k is not None and k >= 0.45:
             rule, category, proof = "kitchen", "cooking", "kitchen"
         elif not pulsing and m["climate"] >= 100 and med < 1600 and m["p80"] < 2000 and ev["peak"] < 2900 and ev["step"] < 900:
             rule, category, proof, guess = "climate", "heating", "climate", "climate"
+        elif waiting:
+            rule, category = "late_likely", waiting
         elif ev["step"] >= 1450 and 1600 < med < 2700 and ev["longest"] <= 1800 and k is not None and away and not pulsing:
             rule = "flat_2kw"
-        elif pulsing:
+        elif pulsing and not nobody:
             rule, category = "pulse_away", "cooking"
         elif s >= 240 and m["climate"] >= 100 and med < 1300 and (k is None or k < 0.45):
             rule, category = "climate_likely", "heating"
-        elif ev["step"] >= 900 and 6 <= ev["hour"] < 23 and (k is None or k >= 0.2):
+        elif not nobody and ev["step"] >= 900 and 6 <= ev["hour"] < 23 and (k is None or k >= 0.2):
             rule, category = "daytime", "cooking"
         out = {"category": category, "proof": proof, "rule": rule, "guess": guess, "confidence": 1.0 if proof else 0.0, "shape": m, "first": category}
         g = self.learner.predict(m, rule, category)
@@ -348,12 +466,53 @@ class Engine:
         ev = self.event
         if ev is None or ev["asked"] or self._t - ev["start"] < QUESTION_DELAY:
             return False
+        xs = sorted(ev["xs"]) or [0.0]
+        if self.expected(xs[len(xs) // 2], self._t - ev["start"]):
+            return False                      # a heater may speak soon: wait for it
         ev["asked"] = True
         j = self.judge(ev, partial=True)
         blurred = ev["noise"] >= 2 and (j["shape"]["kitchen"] or 0) < 0.05
         if j["proof"] or ev["plug"] is not None or blurred or j["shape"]["median"] < 700 or ev["on"] < 8:
             return False
         return self.learner.worth_asking(j["shape"], j["rule"], j["first"])
+
+    # -- the past -----------------------------------------------------------
+    def review(self, call: dict, series: dict, house: list) -> str | None:
+        """Judge a finished draw again, with what the sensors said afterwards.
+
+        series: {name: (category, [(t, W), ...])}, house: [(t, W), ...]. Returns the use a late sensor proves.
+        """
+        start, last, found, waits = call["id"], call["id"] + call["seconds"], {}, []
+
+        def level(a: float, b: float) -> float | None:
+            inside = [w for t, w in house if a <= t <= b]
+            if inside:
+                return _mid(inside)
+            before = [w for t, w in house if t < a]
+            return before[-1] if before else None
+
+        for name, (cat, points) in series.items():
+            for (_, w0), (t, w1) in zip(points, points[1:]):
+                x = w1 - w0
+                if x < LATE_JUMP or not start + 70 <= t <= last + 120:
+                    continue
+                a, b = level(t - 70, t - 15), level(t + 15, t + 70)
+                if a is None or b is None or b - a > 0.5 * x:
+                    continue                  # the house moved with it: this sensor is on time
+                found[cat] = found.get(cat, 0.0) + x * (min(t, last) - start) / 3600.0
+                waits.append((name, cat, t - start, w1))
+        if not found or sum(found.values()) < 0.5 * call["wh"]:
+            return None
+        for name, cat, wait, w in waits:
+            q = self.slow.setdefault(name, {"n": 0, "delay": 0.0, "peak": 0.0, "cat": cat})
+            q.update(n=q["n"] + 1, delay=round(max(q["delay"], min(wait, 900))), peak=max(q["peak"], w))
+        return max(found, key=found.get)
+
+    def settle(self, call: dict, category: str, proof: str | None) -> dict | None:
+        """Write the new verdict on a past draw. An "I don't know" has found its answer."""
+        self.learner.forget(call["id"])
+        call.update(answer=None, guess=None, proof=proof, rule="late" if proof else "late_likely", confidence=1.0 if proof else 0.6)
+        return self._move(call, category)
 
     def _record(self, call: dict) -> None:
         self.calls.append(call)
@@ -365,6 +524,7 @@ class Engine:
         ident, a = int(ev["start"]), ev["answer"]
         category = a[1] if a and a[1] else j["category"]
         s = j["shape"]["seconds"]
+        late = sum(ev["late"].values())       # already counted in its use when the sensor spoke
         self._share[category] = self._share.get(category, 0.0) + self._share.pop("_event", 0.0)
         self.kwh[category] += ev["wh"] / 1000.0
         self.cost[category] += ev["cost"]
@@ -374,6 +534,9 @@ class Engine:
             self.learner.learn(ident, j["shape"], a[0], a[1], j["rule"], j["first"])
         elif j["proof"] in ("oven", "climate") and s >= 180:
             self.learner.observe(ident, j["shape"], j["guess"], category)
+        if j["proof"] == "late" and not a:
+            ev["wh"] += late
+            ev["cost"] += ev["late_cost"]
         if s >= 60 and ev["wh"] >= 20:
             self._record({
                 "id": ident, "end": int(self._t), "seconds": s, "wh": round(ev["wh"], 1), "median": j["shape"]["median"],

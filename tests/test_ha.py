@@ -181,3 +181,40 @@ async def test_the_card_knows_the_chosen_sensors(recorder_mock, hass):
     assert a["sources"] == {"heating": ["sensor.heater"]} and a["meters"] == ["sensor.ac_energy"]
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_the_past_is_read_again(recorder_mock, hass, freezer):
+    from homeassistant.components.recorder import get_instance
+
+    def heater(watts):
+        hass.states.async_set("sensor.heater", str(watts), {"unit_of_measurement": "W", "device_class": "power"})
+
+    hass.states.async_set("sensor.house", "300", {"unit_of_measurement": "W"})
+    heater(0)
+    hass.states.async_set("person.a", "not_home")
+    entry = MockConfigEntry(domain=DOMAIN, options={"house_power": "sensor.house", "heating": ["sensor.heater"], "ask_from": 0, "ask_to": 24, "ask_max": 5})
+    entry.add_to_hass(hass)
+    with patch("custom_components.qui_consomme.add_extra_js_url"):
+        assert await async_setup_component(hass, "http", {})
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hub = entry.runtime_data
+    assert hub._reviewed == 1 and hub.read()["empty"] is True            # a new home has no past to read
+    await run(hass, freezer, 900, 300)
+    await run(hass, freezer, 400, 1500)
+    heater(1200)
+    await run(hass, freezer, 500, 1500)
+    call = next(c for c in hub.engine.calls)
+    assert call["proof"] == "late" and call["category"] == "heating"
+    # what version 0.3.0 would have kept, with the "I don't know" of its owner
+    call.update(category="cooking", proof=None, answer="unknown", rule="daytime")
+    hub.engine.slow.clear()
+    await get_instance(hass).async_block_till_done()
+    out = await hass.services.async_call(DOMAIN, "review", {}, blocking=True, return_response=True)
+    assert out["read"] == 1 and out["corrected"] == 1 and out["kwh"] > 0.1
+    assert call["category"] == "heating" and call["proof"] == "late" and call["answer"] is None
+    # a real answer is never touched
+    call.update(category="cooking", proof=None, answer="hob")
+    assert (await hub.async_review())["read"] == 0 and call["category"] == "cooking"
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()

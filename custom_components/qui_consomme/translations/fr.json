@@ -388,6 +388,10 @@
     "test_question": {
       "name": "Envoyer une question d'essai",
       "description": "La réponse n'est pas apprise."
+    },
+    "review": {
+      "name": "Relire les appels passés",
+      "description": "Corrige les appels dus à un capteur en retard, sur les 10 derniers jours au plus. Vos réponses ne sont pas touchées. Lancé tout seul une fois après la mise à jour."
     }
   }
 }
