@@ -171,7 +171,7 @@ class Engine:
             self._share["_battery"] = self._share.get("_battery", 0.0) + battery * dt / 3.6e6 * grid
         self._bill(v.get("imported"), "imported" in v)
         if ev is not None:
-            w[self.judge(ev)["category"]] += big
+            w[(ev["answer"] or (None, None))[1] or self.judge(ev)["category"]] += big
             if t - ev["last"] > 180 or t - ev["start"] > 5400:
                 self._close()
         self.watts = w
@@ -479,7 +479,7 @@ class Engine:
     def should_ask(self) -> bool:
         """Called on every step; true once per draw, when the answer would teach something."""
         ev = self.event
-        if ev is None or ev["asked"] or self._t - ev["start"] < QUESTION_DELAY:
+        if ev is None or ev["asked"] or ev["answer"] or self._t - ev["start"] < QUESTION_DELAY:
             return False
         xs = sorted(ev["xs"]) or [0.0]
         if self.expected(xs[len(xs) // 2], self._t - ev["start"]):
@@ -560,6 +560,15 @@ class Engine:
             })
 
     # -- answers ------------------------------------------------------------
+    def current(self) -> dict | None:
+        """The big draw going on, to be named without waiting for a question. Rounded: it is read every minute."""
+        ev = self.event
+        if ev is None or not ev["xs"]:
+            return None
+        j = self.judge(ev, partial=True)
+        return {"id": int(ev["start"]), "w": round(j["shape"]["median"], -2), "cat": j["category"], "guess": j["guess"],
+                "answer": ev["answer"][0] if ev["answer"] else None}
+
     def answer(self, ident: int, label: str, category: str | None) -> dict | None:
         """Store an answer. Returns {call, old, new} when past energy must move."""
         if self.event is not None and int(self.event["start"]) == ident:
@@ -575,6 +584,9 @@ class Engine:
 
     def clear(self, ident: int) -> dict | None:
         """Forget an answer given by mistake."""
+        if self.event is not None and int(self.event["start"]) == ident:
+            self.event["answer"] = None
+            return None
         for call in self.calls:
             if call["id"] == ident and call["answer"]:
                 self.learner.forget(ident)

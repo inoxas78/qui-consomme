@@ -168,3 +168,25 @@ def test_a_meter_counting_whole_kwh_is_fine():
 
     e = h.run(8 * 3600, 1000, imported=imported)
     assert e.meter_ok and sum(e.cost.values()) == pytest.approx(h.total * 0.2, abs=0.25)
+
+
+def test_the_draw_going_on_can_be_named_without_a_question():
+    h = House()
+    e = h.run(1800, 0, kitchen=False)
+    assert e.current() is None
+    h.run(60, 2100, kitchen=False)
+    now = e.current()
+    assert now["id"] == int(e.event["start"]) and now["w"] == 2100 and now["answer"] is None
+    e.answer(now["id"], "washing_machine", "laundry")
+    e.clear(now["id"])                       # wrong press
+    assert e.current()["answer"] is None
+    e.answer(now["id"], "washing_machine", "laundry")
+    assert e.current()["answer"] == "washing_machine"
+    asked = 0
+    for _ in range(30):
+        h.run(10, 2100, kitchen=False)
+        asked += e.should_ask()
+    assert asked == 0 and e.watts["laundry"] > 1900      # nothing left to ask, already in the right use
+    h.run(600, 0, kitchen=False)
+    assert e.current() is None and e.calls[-1]["answer"] == "washing_machine" and e.calls[-1]["category"] == "laundry"
+    assert e.learner.report()["answers"] == 1

@@ -118,7 +118,7 @@ class Calls(Base, SensorEntity):
 
     _attr_icon = "mdi:format-list-checks"
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _unrecorded_attributes = frozenset({"calls", "choices", "names", "integration", "learning"})
+    _unrecorded_attributes = frozenset({"calls", "current", "choices", "names", "integration", "learning"})
 
     def __init__(self, hub: Hub) -> None:
         super().__init__(hub, "calls")
@@ -131,7 +131,7 @@ class Calls(Base, SensorEntity):
     def extra_state_attributes(self) -> dict:
         hub = self.hub
         return {
-            "integration": DOMAIN, "calls": hub.calls(), "names": hub.names, "learning": hub.engine.learner.report(),
+            "integration": DOMAIN, "calls": hub.calls(), "current": hub.engine.current(), "names": hub.names, "learning": hub.engine.learner.report(),
             "choices": sorted((k for k in hub.appliances if k != "unknown"), key=lambda k: hub.names[k].casefold()) + ["unknown"],
         }
 
