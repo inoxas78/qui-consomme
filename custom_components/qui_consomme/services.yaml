@@ -25,3 +25,27 @@ clear_answer:
           mode: box
 test_question:
 review:
+add_sensor:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    use:
+      selector:
+        select:
+          translation_key: names
+          options: [heating, water_heating, cooking, laundry, cooling, multimedia, lighting, car, standby]
+ignore_sensor:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+find_sensors:

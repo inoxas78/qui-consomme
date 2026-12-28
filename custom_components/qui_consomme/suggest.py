@@ -56,6 +56,8 @@ class Item:
     area: str | None = None
     device: str | None = None
     value: float | None = None
+    source: str | None = None      # what a Powercalc sensor estimates
+    group: bool = False
 
     @property
     def text(self) -> str:
@@ -73,6 +75,25 @@ def house_score(i: Item) -> int:
     if any(has(i.text, w) for c, w in WORDS.items()):
         return 0
     return sum(n for w, n in HOUSE.items() if has(i.text, w))
+
+
+def sort_new(items: Iterable[Item]) -> dict[str, tuple[str | None, bool]]:
+    """Meters set up lately: {entity: (use, sure)}. Sums, solar panels and batteries are left out."""
+    out: dict = {}
+    seen: set = set()
+    for i in sorted(items, key=lambda i: (i.platform == "powercalc", i.entity_id)):      # measures first
+        t, estimate = i.text, i.platform == "powercalc"
+        # an estimate is fine for one appliance; a sum would count its members twice
+        if i.group or (i.platform in COMPUTED and not (estimate and i.source)) or (i.value or 0) < 0:
+            continue
+        if has(t, NOT_A_USE) or house_score(i) or (estimate and i.device in seen):
+            continue
+        if i.device:
+            seen.add(i.device)
+        kind = {"light": "lighting", "media_player": "multimedia", "climate": "heating"}.get((i.source or "").split(".", 1)[0]) if estimate else None
+        use = kind or next((c for c, w in WORDS.items() if has(t, w)), None)
+        out[i.entity_id] = (use, use is not None)
+    return out
 
 
 def suggest(items: Iterable[Item]) -> dict:

@@ -14,6 +14,7 @@
 - **Three cards**, added to the card picker automatically: the split (donut, hour by hour, live), every big draw with its answer, and the [network map](#the-network-map).
 - **Every appliance on a click**: open a use to see its appliances, their kWh over the period and their power right now, marked as measured, estimated or answered by you.
 - **Slow sensors are understood**: thermostats read through a cloud (Neviweb, Hilo...) speak minutes after the meter. Their heaters are recognised and no longer taken for cooking.
+- **New appliances are offered**: a new plug, sub-meter or Powercalc lamp is proposed on your phone and on the cards. See [new appliances](#new-appliances).
 - **Late answers count**: an answer given the next day moves the energy to the right use, at the right hour.
 
 Nothing leaves your home: no cloud, no account, no Python dependency.
@@ -75,6 +76,20 @@ In YAML, the same tab is:
 
 A sensor is missing from the map? Add it with **Configure**: the map draws exactly what you chose there. The card is not in the list? Reload the page, or close and reopen the app.
 
+## New appliances
+
+When something that measures power is set up **after** Qui Consomme (a plug, a sub-meter, a lamp discovered by Powercalc...), it is offered to you a few minutes later: one notification for all, and a **New appliances** box at the top of the cards. Choose the use and press **Add**: nothing restarts.
+
+In **Configure → The questions**, choose what happens:
+
+| Option | Effect |
+|---|---|
+| **Ask me** (default) | Nothing is added without you |
+| **Add it by itself** | What is recognised without doubt is added, with an **Undo** button; the rest is asked |
+| **Do nothing** | No detection |
+
+What was already there is never brought up. To see it anyway, run the action `qui_consomme.find_sensors`. Left out, to avoid counting twice: sums and groups, solar panels, batteries, and an estimate of an appliance that a plug already measures. One case cannot be seen: a lamp estimated by Powercalc and plugged into a followed plug. Ignore that lamp.
+
 ## How it decides
 
 1. What is measured is counted first, then the floor that never stops.
@@ -100,6 +115,8 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 | `qui_consomme.answer` | Answer for a draw: `id`, `appliance` |
 | `qui_consomme.clear_answer` | Forget an answer given by mistake |
 | `qui_consomme.test_question` | Send a test question; the answer is not learnt |
+| `qui_consomme.add_sensor`, `ignore_sensor` | Follow or ignore a new appliance |
+| `qui_consomme.find_sensors` | Offer every power sensor not followed yet, even an old one |
 | `qui_consomme.review` | Read the past draws again and correct those caused by a late sensor (runs by itself once after the update to 0.4.0) |
 
 ---
@@ -113,6 +130,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 - **Un algorithme qui s'alimente tout seul** : vos réponses et les appels déjà prouvés par une mesure entraînent un petit modèle, qui tourne entièrement chez vous. Plus vous répondez, moins il demande.
 - **Trois cartes** ajoutées d'office au sélecteur de cartes : la répartition, les appels un par un et la [carte du réseau](#la-carte-du-réseau).
 - **Les capteurs lents sont compris** : les thermostats lus par internet (Neviweb, Hilo...) parlent plusieurs minutes après le compteur. Leurs radiateurs sont reconnus et ne passent plus pour de la cuisson.
+- **Les nouveaux appareils sont proposés** : une nouvelle prise, un sous-compteur ou une lampe Powercalc est proposé sur le téléphone et sur les cartes. Voir [les nouveaux appareils](#les-nouveaux-appareils).
 - **Chaque appareil au clic** : ouvrez un usage pour voir ses appareils, leurs kWh sur la période et leurs watts en ce moment, avec l'origine du chiffre (mesuré, estimé ou votre réponse).
 - **Répondre après coup** corrige les totaux, à la bonne heure.
 
@@ -163,6 +181,20 @@ En YAML, le même onglet s'écrit :
 **La lire** : la couleur indique l'usage, un trait épais beaucoup de watts, et un point file à chaque mesure reçue. Un **rond rouge en pointillés** ne répond pas. Une **horloge orange** signale un capteur qui parle plusieurs minutes après le compteur. Appuyez sur un rond pour sa fiche, déplacez-le, zoomez à la molette ou à deux doigts.
 
 Il manque un capteur ? Ajoutez-le avec **Configurer** : la carte dessine exactement ce que vous y avez choisi. La carte n'est pas dans la liste ? Rechargez la page, ou fermez et rouvrez l'application.
+
+### Les nouveaux appareils
+
+Quand un appareil qui mesure une puissance est installé **après** Qui Consomme (une prise, un sous-compteur, une lampe découverte par Powercalc...), il vous est proposé quelques minutes plus tard : une seule notification pour tous, et un encadré **Nouveaux appareils** en haut des cartes. Choisissez l'usage, appuyez sur **Ajouter** : rien ne redémarre.
+
+Dans **Configurer → Les questions**, choisissez ce qui se passe :
+
+| Option | Effet |
+|---|---|
+| **Me demander** (par défaut) | Rien n'est ajouté sans vous |
+| **L'ajouter tout seul** | Ce qui est reconnu sans doute est ajouté, avec un bouton **Annuler** ; le reste est demandé |
+| **Ne rien faire** | Pas de détection |
+
+Ce qui existait déjà n'est jamais proposé. Pour le voir quand même, lancez l'action `qui_consomme.find_sensors`. Sont écartés, pour ne rien compter deux fois : les totaux et groupes, les panneaux solaires, les batteries, et l'estimation d'un appareil déjà mesuré par une prise. Un cas reste invisible : une lampe estimée par Powercalc et branchée sur une prise suivie. Ignorez cette lampe.
 
 ### Limites
 

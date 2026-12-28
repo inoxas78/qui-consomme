@@ -121,7 +121,7 @@ async def test_setup_questionnaire(hass):
         assert "1500 W" in summary and "1 sensors, 300 W" in summary and "⚠️" not in summary
         r = await configure(r["flow_id"], {})
         assert r["type"] is FlowResultType.CREATE_ENTRY
-        assert r["options"] == {"house_power": "sensor.house", "laundry": ["sensor.a"], "fixed_price": 0.2, "ask_from": 8, "ask_to": 22, "ask_max": 3}
+        assert r["options"] == {"house_power": "sensor.house", "laundry": ["sensor.a"], "fixed_price": 0.2, "ask_from": 8, "ask_to": 22, "ask_max": 3, "new_sensors": "ask"}
         o = await hass.config_entries.options.async_init(r["result"].entry_id)
         assert o["step_id"] == "init" and suggested(o, "house_power") == "sensor.house"
         for data in ({"house_power": "sensor.house"}, {}, {}, {}, {"ask_from": 8, "ask_to": 22, "ask_max": 0}, {}):

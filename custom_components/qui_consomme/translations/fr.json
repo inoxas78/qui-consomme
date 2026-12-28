@@ -66,10 +66,12 @@
           "ask_from": "À partir de (heure)",
           "ask_to": "Jusqu'à (heure)",
           "ask_max": "Questions par jour au maximum",
-          "custom_appliances": "Vos appareils"
+          "custom_appliances": "Vos appareils",
+          "new_sensors": "Quand un nouvel appareil mesuré est installé"
         },
         "data_description": {
-          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
+          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other",
+          "new_sensors": "Seulement ce qui est ajouté après l'installation : prise, sous-compteur, appareil estimé par Powercalc. L'ajout automatique ne concerne que les appareils reconnus sans doute ; les autres sont toujours demandés."
         }
       },
       "check": {
@@ -154,10 +156,12 @@
           "ask_from": "À partir de (heure)",
           "ask_to": "Jusqu'à (heure)",
           "ask_max": "Questions par jour au maximum",
-          "custom_appliances": "Vos appareils"
+          "custom_appliances": "Vos appareils",
+          "new_sensors": "Quand un nouvel appareil mesuré est installé"
         },
         "data_description": {
-          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other"
+          "custom_appliances": "Un par ligne, avec son usage si besoin, par exemple : Tour à bois=other",
+          "new_sensors": "Seulement ce qui est ajouté après l'installation : prise, sous-compteur, appareil estimé par Powercalc. L'ajout automatique ne concerne que les appareils reconnus sans doute ; les autres sont toujours demandés."
         }
       },
       "check": {
@@ -290,6 +294,13 @@
         "several": "Plusieurs appareils à la fois",
         "unknown": "Je ne sais pas"
       }
+    },
+    "new_sensors": {
+      "options": {
+        "ask": "Me demander",
+        "auto": "L'ajouter tout seul",
+        "off": "Ne rien faire"
+      }
     }
   },
   "exceptions": {
@@ -358,6 +369,33 @@
     },
     "question_body": {
       "message": "Environ {watts} W depuis {time}. Je dirais : {guess}."
+    },
+    "new_title": {
+      "message": "Nouveaux appareils mesurés : {count}"
+    },
+    "new_where": {
+      "message": "Ajoutez-les depuis la carte Qui Consomme ou la notification de votre téléphone."
+    },
+    "new_added": {
+      "message": "Ajouté à Qui Consomme"
+    },
+    "new_undo": {
+      "message": "Annuler"
+    },
+    "new_add": {
+      "message": "Ajouter à {use}"
+    },
+    "new_ignore": {
+      "message": "Ignorer"
+    },
+    "new_all": {
+      "message": "Tout ajouter"
+    },
+    "new_none": {
+      "message": "Tout ignorer"
+    },
+    "bad_new": {
+      "message": "Choisissez un usage et un capteur de puissance qui existe."
     }
   },
   "services": {
@@ -392,6 +430,34 @@
     "review": {
       "name": "Relire les appels passés",
       "description": "Corrige les appels dus à un capteur en retard, sur les 10 derniers jours au plus. Vos réponses ne sont pas touchées. Lancé tout seul une fois après la mise à jour."
+    },
+    "add_sensor": {
+      "name": "Suivre un appareil",
+      "description": "Ajoute un capteur de puissance à un usage, sans rien redémarrer.",
+      "fields": {
+        "entity_id": {
+          "name": "Capteur",
+          "description": "Capteur de puissance de l'appareil."
+        },
+        "use": {
+          "name": "Usage",
+          "description": "Usage où le ranger. Vide : celui qui est proposé."
+        }
+      }
+    },
+    "ignore_sensor": {
+      "name": "Ignorer un appareil",
+      "description": "Ne plus proposer ce capteur.",
+      "fields": {
+        "entity_id": {
+          "name": "Capteur",
+          "description": "Capteur de puissance à ignorer."
+        }
+      }
+    },
+    "find_sensors": {
+      "name": "Chercher les appareils non suivis",
+      "description": "Propose sur la carte tous les capteurs de puissance qui ne sont pas encore suivis, même anciens."
     }
   }
 }

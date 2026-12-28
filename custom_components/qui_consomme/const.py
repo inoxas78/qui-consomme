@@ -26,6 +26,8 @@ CONF_FROM = "ask_from"
 CONF_TO = "ask_to"
 CONF_MAX = "ask_max"
 CONF_CUSTOM = "custom_appliances"
+CONF_NEW = "new_sensors"
+NEW_ASK, NEW_AUTO, NEW_OFF = "ask", "auto", "off"
 
 UNKNOWN = "unknown"
 # key: (category, icon)

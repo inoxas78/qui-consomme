@@ -16,7 +16,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import DOMAIN, MEASURED
 from .hub import Hub
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT, Platform.SWITCH]
@@ -51,11 +51,23 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def review(call: ServiceCall) -> dict:
         return await hub().async_review()
 
+    async def add_sensor(call: ServiceCall) -> None:
+        await hub().new.async_add(call.data["entity_id"], call.data.get("use"))
+
+    async def ignore_sensor(call: ServiceCall) -> None:
+        await hub().new.async_ignore(call.data["entity_id"])
+
+    async def find_sensors(call: ServiceCall) -> dict:
+        return {"found": await hub().new.async_find()}
+
     ident = vol.All(vol.Coerce(int), vol.Range(min=1))
     hass.services.async_register(DOMAIN, "answer", answer, vol.Schema({vol.Required("id"): ident, vol.Required("appliance"): cv.string}))
     hass.services.async_register(DOMAIN, "clear_answer", clear, vol.Schema({vol.Required("id"): ident}))
     hass.services.async_register(DOMAIN, "test_question", test)
     hass.services.async_register(DOMAIN, "review", review, supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN, "add_sensor", add_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id, vol.Optional("use"): vol.In(MEASURED)}))
+    hass.services.async_register(DOMAIN, "ignore_sensor", ignore_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id}))
+    hass.services.async_register(DOMAIN, "find_sensors", find_sensors, supports_response=SupportsResponse.OPTIONAL)
     return True
 
 
@@ -69,6 +81,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: QuiConsommeEntry) -> boo
 
 
 async def _reload(hass: HomeAssistant, entry: QuiConsommeEntry) -> None:
+    if entry.runtime_data.live_change:      # an appliance added on the fly: already taken into account
+        entry.runtime_data.live_change = False
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

@@ -13,7 +13,7 @@ from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
     CONF_AC_METERS, CONF_BATTERY, CONF_CLIMATES, CONF_CUSTOM, CONF_FIXED_PRICE, CONF_FROM, CONF_IMPORT, CONF_KITCHEN, CONF_MAX,
-    CONF_NOTIFY, CONF_OVEN, CONF_PERSON, CONF_POWER, CONF_PRICE, CONF_TO, CONF_WATER, DOMAIN, MEASURED,
+    CONF_NOTIFY, CONF_OVEN, CONF_PERSON, CONF_POWER, CONF_PRICE, CONF_TO, CONF_NEW, CONF_WATER, DOMAIN, MEASURED, NEW_ASK, NEW_AUTO, NEW_OFF,
 )
 from .hub import number
 from .suggest import Item, suggest
@@ -76,6 +76,7 @@ def steps(hass: HomeAssistant, now: dict) -> dict[str, vol.Schema]:
             vol.Required(CONF_FROM, default=now.get(CONF_FROM, 7)): _n(0, 23),
             vol.Required(CONF_TO, default=now.get(CONF_TO, 23)): _n(1, 24),
             vol.Required(CONF_MAX, default=now.get(CONF_MAX, 5)): _n(0, 20),
+            vol.Required(CONF_NEW, default=now.get(CONF_NEW, NEW_ASK)): sel.SelectSelector(sel.SelectSelectorConfig(options=[NEW_ASK, NEW_AUTO, NEW_OFF], translation_key="new_sensors")),
             opt(CONF_CUSTOM): sel.TextSelector(sel.TextSelectorConfig(multiple=True)),
         }),
         "check": vol.Schema({}),

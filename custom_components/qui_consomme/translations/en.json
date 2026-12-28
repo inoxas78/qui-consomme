@@ -66,10 +66,12 @@
           "ask_from": "From (hour)",
           "ask_to": "Until (hour)",
           "ask_max": "Questions per day at most",
-          "custom_appliances": "Your own appliances"
+          "custom_appliances": "Your own appliances",
+          "new_sensors": "When a new measured appliance is set up"
         },
         "data_description": {
-          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
+          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other",
+          "new_sensors": "Only what is added after the installation: plug, sub-meter, appliance estimated by Powercalc. The automatic mode only adds what it recognises without doubt; the others are always asked."
         }
       },
       "check": {
@@ -154,10 +156,12 @@
           "ask_from": "From (hour)",
           "ask_to": "Until (hour)",
           "ask_max": "Questions per day at most",
-          "custom_appliances": "Your own appliances"
+          "custom_appliances": "Your own appliances",
+          "new_sensors": "When a new measured appliance is set up"
         },
         "data_description": {
-          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other"
+          "custom_appliances": "One per line, with its use if needed, for example: Pottery kiln=other",
+          "new_sensors": "Only what is added after the installation: plug, sub-meter, appliance estimated by Powercalc. The automatic mode only adds what it recognises without doubt; the others are always asked."
         }
       },
       "check": {
@@ -290,6 +294,13 @@
         "several": "Several at once",
         "unknown": "I don't know"
       }
+    },
+    "new_sensors": {
+      "options": {
+        "ask": "Ask me",
+        "auto": "Add it by itself",
+        "off": "Do nothing"
+      }
     }
   },
   "exceptions": {
@@ -358,6 +369,33 @@
     },
     "question_body": {
       "message": "About {watts} W since {time}. My guess: {guess}."
+    },
+    "new_title": {
+      "message": "New measured appliances: {count}"
+    },
+    "new_where": {
+      "message": "Add them from the Qui Consomme card or the notification on your phone."
+    },
+    "new_added": {
+      "message": "Added to Qui Consomme"
+    },
+    "new_undo": {
+      "message": "Undo"
+    },
+    "new_add": {
+      "message": "Add to {use}"
+    },
+    "new_ignore": {
+      "message": "Ignore"
+    },
+    "new_all": {
+      "message": "Add all"
+    },
+    "new_none": {
+      "message": "Ignore all"
+    },
+    "bad_new": {
+      "message": "Choose a use and an existing power sensor."
     }
   },
   "services": {
@@ -392,6 +430,34 @@
     "review": {
       "name": "Read past draws again",
       "description": "Corrects the draws caused by a late sensor, over the last 10 days at most. Your answers are left alone. Runs by itself once after the update."
+    },
+    "add_sensor": {
+      "name": "Follow an appliance",
+      "description": "Adds a power sensor to a use, without restarting anything.",
+      "fields": {
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Power sensor of the appliance."
+        },
+        "use": {
+          "name": "Use",
+          "description": "Where to sort it. Empty: the proposed one."
+        }
+      }
+    },
+    "ignore_sensor": {
+      "name": "Ignore an appliance",
+      "description": "Stop proposing this sensor.",
+      "fields": {
+        "entity_id": {
+          "name": "Sensor",
+          "description": "Power sensor to ignore."
+        }
+      }
+    },
+    "find_sensors": {
+      "name": "Find the appliances not followed",
+      "description": "Proposes on the card every power sensor that is not followed yet, even an old one."
     }
   }
 }

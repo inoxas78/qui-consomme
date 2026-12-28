@@ -81,7 +81,7 @@ class Live(Base, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _attr_suggested_display_precision = 0
-    _unrecorded_attributes = frozenset({"watts", "names", "entities", "sources", "meters", "inputs", "slow", "phones", "asking", "answers", "integration", "currency"})
+    _unrecorded_attributes = frozenset({"watts", "names", "entities", "sources", "meters", "inputs", "slow", "phones", "asking", "answers", "pending", "uses", "integration", "currency"})
 
     def __init__(self, hub: Hub) -> None:
         super().__init__(hub, "live")
@@ -107,6 +107,8 @@ class Live(Base, SensorEntity):
             "slow": {e: q["delay"] for e, q in self.hub.engine.slow.items() if q["n"] >= 2},
             "phones": [n.removeprefix("notify.") for n in self.hub.conf.get(CONF_NOTIFY) or []],
             "asking": self.hub.asking,
+            "pending": [{"e": e, "use": p["use"]} for e, p in self.hub.new.pending.items()],
+            "uses": MEASURED,
             "answers": self.hub.engine.learner.report()["answers"],
         }
 

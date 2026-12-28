@@ -25,6 +25,7 @@ from .const import (
     NOT_KNOWN, STEP, UNKNOWN,
 )
 from .engine import Engine
+from .newcomers import Newcomers
 
 _LOGGER = logging.getLogger(__name__)
 ACTION = "mobile_app_notification_action"
@@ -75,6 +76,8 @@ class Hub:
         self._unsub: list = []
         self._seen = self._count = 0
         self._reviewed = REVIEW
+        self.live_change = False
+        self.new = Newcomers(self)
 
     # -- life ---------------------------------------------------------------
     async def async_load(self) -> None:
@@ -82,6 +85,7 @@ class Hub:
         self.engine = Engine(data.get("engine"))
         self.asking = data.get("asking", True)
         self._reviewed = data.get("reviewed", 0) if data else REVIEW
+        self.new.load(data.get("new"))
         self._seen = self.engine.closed
         t = await async_get_translations(self.hass, self.hass.config.language, "selector", {DOMAIN})
         self.appliances = {k: v[0] for k, v in APPLIANCES.items()} | NOT_KNOWN
@@ -102,6 +106,8 @@ class Hub:
             self.hass.bus.async_listen(ACTION, self._pressed),
             self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._save),
         ]
+        for off in self.new.start():
+            self._unsub.insert(0, off)
         if self._reviewed < REVIEW:
             async def later(_now) -> None:
                 await self.async_review()
@@ -116,7 +122,7 @@ class Hub:
         await self._save()
 
     async def _save(self, *_) -> None:
-        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking, "reviewed": self._reviewed})
+        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking, "reviewed": self._reviewed, "new": self.new.state()})
 
     @callback
     def refresh(self, totals: bool = True) -> None:
@@ -242,6 +248,8 @@ class Hub:
         await self._ask(int(dt_util.utcnow().timestamp()) - 120, 2000, {"category": "cooking"}, test=True)
 
     async def _pressed(self, event: Event) -> None:
+        if await self.new.async_pressed(str(event.data.get("action") or "")):
+            return
         parts = str(event.data.get("action") or "").split("|", 2)
         if len(parts) == 3 and parts[0] == "QC" and parts[1].isdigit() and parts[2] in self.appliances:
             await self.async_answer(int(parts[1]), parts[2])
