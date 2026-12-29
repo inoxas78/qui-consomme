@@ -38,7 +38,7 @@ class Base extends HTMLElement {
   }
   /* appliances set up lately, waiting for a use */
   fresh(box) {
-    const A = this.S?.attributes, P = A?.pending || [], t = this.t, key = JSON.stringify([P, this.lang]);
+    const A = this.S?.attributes, P = (this._h.user?.is_admin && A?.pending) || [], t = this.t, key = JSON.stringify([P, this.lang]);
     if (!box || key === this._fk) return; this._fk = key;
     box.innerHTML = !P.length ? "" : `<h4>${t.fresh}</h4><p>${t.freshd}</p>` + P.map((x) => { const s = this._h.states[x.e]; return `<div class=o data-f="${esc(x.e)}"><span>${esc(s?.attributes.friendly_name || x.e)}<small>${esc(s ? (isNaN(parseFloat(s.state)) ? s.state : this.num(parseFloat(s.state), Math.abs(s.state) < 100 ? 1 : 0)) + " " + (s.attributes.unit_of_measurement || "") : "")}</small></span><select aria-label="${t.pick}"><option value="">${t.pick}</option>${A.uses.map((u) => `<option value=${u}${u === x.use ? " selected" : ""}>${esc(A.names[u])}</option>`).join("")}</select><button class=y${x.use ? "" : " disabled"}>${t.add}</button><button class=no>${t.skip}</button></div>`; }).join("");
     box.querySelectorAll(".o").forEach((r) => {
@@ -219,7 +219,7 @@ class Usage extends Base {
   }
   live() {
     const W = this._w, N = this.S.attributes.names, o = IDS.filter((i) => W[i] >= 1).sort((a, b) => W[b] - W[a]);
-    this.$("l").innerHTML = `<h3>${this.t.now} · ${this.num(+this.S.state || 0, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<button class=li data-l=${i} aria-expanded=${this.sl === i}><span><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])}</span><span>${this.num(W[i], 0)} W</span></button>${this.sl === i ? `<div class=dv>${this.liveOf(i).map((x) => this.line(x)).join("")}${this.idle(i)}</div>` : ""}`).join("")}`;
+    this.$("l").innerHTML = `<h3>${this.t.now} · ${isNaN(+this.S.state) ? "–" : this.num(+this.S.state, 0)} W</h3><div class=live>${o.map((i) => `<i style="flex:${W[i]};background:${this.col(i)}"></i>`).join("")}</div>${o.map((i) => `<button class=li data-l=${i} aria-expanded=${this.sl === i}><span><i class=dot style="background:${this.col(i)}"></i>${esc(N[i])}</span><span>${this.num(W[i], 0)} W</span></button>${this.sl === i ? `<div class=dv>${this.liveOf(i).map((x) => this.line(x)).join("")}${this.idle(i)}</div>` : ""}`).join("")}`;
     this.links(this.$("l"));
     this.$("l").querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { this.sl = this.sl === b.dataset.l ? null : b.dataset.l; this.live(); }));
   }

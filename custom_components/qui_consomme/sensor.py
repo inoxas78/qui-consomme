@@ -87,8 +87,8 @@ class Live(Base, SensorEntity):
         super().__init__(hub, "live")
 
     @property
-    def native_value(self) -> int:
-        return round(self.hub.engine.total)
+    def native_value(self) -> int | None:
+        return None if self.hub.engine.silent else round(self.hub.engine.total)
 
     @property
     def extra_state_attributes(self) -> dict:

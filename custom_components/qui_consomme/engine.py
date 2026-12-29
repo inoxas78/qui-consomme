@@ -16,6 +16,7 @@ BASE_MAX = 600.0     # W: the floor that never stops cannot be believed above th
 DISH_POWER = 2000.0  # W: heating element of a dishwasher
 QUESTION_DELAY = 120
 SETTLE = 60          # s: time left to the meter and to a sensor to agree
+SILENT = 120                 # s without a reading of the house: no longer live
 LATE_JUMP = 100.0    # W: smaller moves of a sensor are not studied
 WINDOW = 1500        # s: a reading older than that is not expected any more
 
@@ -43,6 +44,7 @@ class Engine:
         self.watts = dict.fromkeys(CATEGORIES, 0.0)
         self.total = 0.0
         self.event = None
+        self.silent = True                # no reading of the house for a while: nothing to show
         self.closed = 0
         self._t = 0.0
         self._price = 0.0
@@ -84,8 +86,10 @@ class Engine:
         oven (°C), empty (nobody home), sensors{name: (category, W)}, battery (W, positive when charging), swing (W), price, imported (kWh).
         """
         if v.get("total") is None:
+            if t - self._t > SILENT and not self.silent:
+                self._hush()
             return
-        self._t = t
+        self._t, self.silent = t, False
         plugs = [float(p or 0) for p in v.get("plugs") or []]
         battery = float(v.get("battery") or 0)
         self._smooth.append(max(0.0, float(v["total"])))
@@ -175,6 +179,15 @@ class Engine:
             if t - ev["last"] > 180 or t - ev["start"] > 5400:
                 self._close()
         self.watts = w
+
+    def _hush(self) -> None:
+        """The meter stopped speaking: end the draw where it was last seen, and show nothing as live."""
+        if self.event is not None:
+            self._close()
+        self.silent = True
+        self.total, self.watts = 0.0, dict.fromkeys(CATEGORIES, 0.0)
+        for past in (self._smooth, self._raw, self._plugs, self._jumps, self._read):
+            past.clear()
 
     # -- late sensors -------------------------------------------------------
     def _listen(self, t: float, sensors: dict) -> None:

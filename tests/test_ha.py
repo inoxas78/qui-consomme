@@ -246,3 +246,68 @@ async def test_missing_costs_are_filled_once(hass, hub):
     q = await rec.async_add_executor_job(statistics_during_period, hass, hours[0], None, {cost}, "hour", None, {"sum"})
     assert [round(x["sum"], 2) for x in q[cost]] == [0, 0.4, 1.0, 1.5]
     assert (await hass.services.async_call(DOMAIN, "fill_costs", {}, blocking=True, return_response=True))["hours"] == 0
+
+
+# -- what the HACS review looks at ------------------------------------------
+def test_units_are_converted():
+    from homeassistant.core import State
+
+    def read(value, unit):
+        return round(number(State("sensor.x", str(value), {"unit_of_measurement": unit})), 3)
+
+    assert read(70, "°F") == 21.111 and read(200, "°C") == 200          # a cold oven is not a hot one
+    assert read(1, "gal/min") == 3.785 and read(1, "ft³/min") == 28.317
+    assert read(3.6, "MJ") == 1 and read(2, "GWh") == 2e6 and read(1500, "mW") == 1.5
+
+
+async def test_only_admins_change_the_settings_and_the_past(hass, hub, hass_read_only_user):
+    from homeassistant.core import Context
+    from homeassistant.exceptions import Unauthorized
+    who = Context(user_id=hass_read_only_user.id)
+    for service, data in (("add_sensor", {"entity_id": "sensor.a", "use": "laundry"}), ("ignore_sensor", {"entity_id": "sensor.a"}),
+                          ("fill_costs", {}), ("review", {}), ("find_sensors", {})):
+        with pytest.raises(Unauthorized):
+            await hass.services.async_call(DOMAIN, service, data, blocking=True, context=who, return_response=service in ("fill_costs", "review", "find_sensors"))
+    # answering stays open to the whole family
+    await hass.services.async_call(DOMAIN, "answer", {"id": 1, "appliance": "hob"}, blocking=True, context=who)
+
+
+async def test_a_silent_meter_is_not_shown_as_live(hass, freezer, hub):
+    await run(hass, freezer, 900, 300)
+    await run(hass, freezer, 200, 3300)
+    assert hub.engine.event
+    for i in range(30):
+        freezer.tick(10)
+        hass.states.async_set("sensor.house", "unavailable")
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+    live = hass.states.get("sensor.qui_consomme_right_now")
+    assert live.state == "unknown" and not any(live.attributes["watts"].values())
+    assert live.attributes["integration"] == DOMAIN                       # the cards still find it
+    assert hub.engine.event is None and hub.engine.calls[-1]["seconds"] < 260
+    kwh = sum(hub.engine.kwh.values())
+    await run(hass, freezer, 60, 300)
+    assert int(hass.states.get("sensor.qui_consomme_right_now").state) == pytest.approx(300, abs=3)
+    assert sum(hub.engine.kwh.values()) - kwh < 0.01
+
+
+async def test_a_correction_survives_a_restart(hass, freezer, hub):
+    call = {"id": 5, "end": int(dt_util.utcnow().timestamp()), "wh": 800.0, "cost": 0.1}
+    hub._move({"call": call, "old": "cooking", "new": "laundry"})
+    done = []
+
+    async def correct(self, change):
+        done.append((change["old"], change["new"], change["call"]["wh"]))
+
+    with patch("custom_components.qui_consomme.hub.Hub._correct", correct):
+        assert await hass.config_entries.async_reload(hub.entry.entry_id)
+        await hass.async_block_till_done()
+        new = hub.entry.runtime_data
+        assert new is not hub and len(new.moves) == 1 and not done
+        freezer.tick(500)
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+        assert done == [("cooking", "laundry", 800.0)] and not new.moves
+        assert await hass.config_entries.async_reload(hub.entry.entry_id)
+        await hass.async_block_till_done()
+        assert not hub.entry.runtime_data.moves                            # never applied twice

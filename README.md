@@ -22,7 +22,7 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 
 ## Install
 
-1. In HACS, open the menu, then **Custom repositories**. Add `https://github.com/inoxas78/qui-consomme` with the type **Integration**.
+1. In HACS, search for **Qui Consomme**. Not found yet? Open the menu, then **Custom repositories**, and add `https://github.com/inoxas78/qui-consomme` with the type **Integration**.
 2. Download **Qui Consomme**, then restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Qui Consomme**.
 4. On a dashboard, add the cards **Qui Consomme** and **Qui Consomme: draws**. For the map, see [the network map](#the-network-map).
@@ -89,7 +89,7 @@ In **Configure → The questions**, choose what happens:
 | **Add it by itself** | What is recognised without doubt is added, with an **Undo** button; the rest is asked |
 | **Do nothing** | No detection |
 
-What was already there is never brought up. To see it anyway, run the action `qui_consomme.find_sensors`. Left out, to avoid counting twice: sums and groups, solar panels, batteries, and an estimate of an appliance that a plug already measures. One case cannot be seen: a lamp estimated by Powercalc and plugged into a followed plug. Ignore that lamp.
+Only administrators can add or ignore an appliance from the cards. What was already there is never brought up. To see it anyway, run the action `qui_consomme.find_sensors`. Left out, to avoid counting twice: sums and groups, solar panels, batteries, and an estimate of an appliance that a plug already measures. One case cannot be seen: a lamp estimated by Powercalc and plugged into a followed plug. Ignore that lamp.
 
 ## How it decides
 
@@ -139,7 +139,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 
 ### Installation
 
-1. Dans HACS, ouvrez le menu puis **Dépôts personnalisés**. Ajoutez `https://github.com/inoxas78/qui-consomme` avec le type **Intégration**.
+1. Dans HACS, cherchez **Qui Consomme**. Pas encore trouvé ? Ouvrez le menu puis **Dépôts personnalisés**, et ajoutez `https://github.com/inoxas78/qui-consomme` avec le type **Intégration**.
 2. Téléchargez **Qui Consomme**, puis redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → Qui Consomme**.
 4. Sur un tableau de bord, ajoutez les cartes **Qui Consomme** et **Qui Consomme : appels**.
@@ -197,7 +197,7 @@ Dans **Configurer → Les questions**, choisissez ce qui se passe :
 | **L'ajouter tout seul** | Ce qui est reconnu sans doute est ajouté, avec un bouton **Annuler** ; le reste est demandé |
 | **Ne rien faire** | Pas de détection |
 
-Ce qui existait déjà n'est jamais proposé. Pour le voir quand même, lancez l'action `qui_consomme.find_sensors`. Sont écartés, pour ne rien compter deux fois : les totaux et groupes, les panneaux solaires, les batteries, et l'estimation d'un appareil déjà mesuré par une prise. Un cas reste invisible : une lampe estimée par Powercalc et branchée sur une prise suivie. Ignorez cette lampe.
+Seuls les administrateurs peuvent ajouter ou ignorer un appareil depuis les cartes. Ce qui existait déjà n'est jamais proposé. Pour le voir quand même, lancez l'action `qui_consomme.find_sensors`. Sont écartés, pour ne rien compter deux fois : les totaux et groupes, les panneaux solaires, les batteries, et l'estimation d'un appareil déjà mesuré par une prise. Un cas reste invisible : une lampe estimée par Powercalc et branchée sur une prise suivie. Ignorez cette lampe.
 
 ### Limites
 

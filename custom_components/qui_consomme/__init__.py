@@ -13,6 +13,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
@@ -67,11 +68,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "answer", answer, vol.Schema({vol.Required("id"): ident, vol.Required("appliance"): cv.string}))
     hass.services.async_register(DOMAIN, "clear_answer", clear, vol.Schema({vol.Required("id"): ident}))
     hass.services.async_register(DOMAIN, "test_question", test)
-    hass.services.async_register(DOMAIN, "review", review, supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "add_sensor", add_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id, vol.Optional("use"): vol.In(MEASURED)}))
-    hass.services.async_register(DOMAIN, "ignore_sensor", ignore_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id}))
-    hass.services.async_register(DOMAIN, "fill_costs", fill_costs, supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "find_sensors", find_sensors, supports_response=SupportsResponse.OPTIONAL)
+    # they change the settings or the recorded past: administrators only
+    async_register_admin_service(hass, DOMAIN, "review", review, supports_response=SupportsResponse.OPTIONAL)
+    async_register_admin_service(hass, DOMAIN, "add_sensor", add_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id, vol.Optional("use"): vol.In(MEASURED)}))
+    async_register_admin_service(hass, DOMAIN, "ignore_sensor", ignore_sensor, vol.Schema({vol.Required("entity_id"): cv.entity_id}))
+    async_register_admin_service(hass, DOMAIN, "fill_costs", fill_costs, supports_response=SupportsResponse.OPTIONAL)
+    async_register_admin_service(hass, DOMAIN, "find_sensors", find_sensors, supports_response=SupportsResponse.OPTIONAL)
     return True
 
 

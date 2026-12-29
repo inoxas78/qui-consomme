@@ -9,7 +9,9 @@ from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.history import get_significant_states
 from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy
+from homeassistant.const import (
+    EVENT_HOMEASSISTANT_STOP, STATE_HOME, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy, UnitOfPower, UnitOfTemperature, UnitOfVolumeFlowRate,
+)
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -18,6 +20,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter, TemperatureConverter, VolumeFlowRateConverter
 
 from .const import (
     APPLIANCES, CATEGORIES, CONF_AC_METERS, CONF_BATTERY, CONF_CLIMATES, CONF_CUSTOM, CONF_FIXED_PRICE, CONF_FROM, CONF_IMPORT,
@@ -32,11 +35,15 @@ ACTION = "mobile_app_notification_action"
 SAVE_EVERY = timedelta(minutes=5)
 MIN_BETWEEN_QUESTIONS = 1200
 REVIEW = 1                          # raise it to read the past again after an update
+INSIDE = (                          # the only units used past this file
+    (PowerConverter, UnitOfPower.WATT), (EnergyConverter, UnitOfEnergy.KILO_WATT_HOUR),
+    (VolumeFlowRateConverter, UnitOfVolumeFlowRate.LITERS_PER_MINUTE), (TemperatureConverter, UnitOfTemperature.CELSIUS),
+)
 REVIEW_DELAY = 180                  # s: leave Home Assistant time to start
 
 
 def number(state: State | None) -> float | None:
-    """State as a number, in W, kWh, L/min or currency per kWh."""
+    """State as a number, in W, kWh, L/min, °C or currency per kWh."""
     if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
         return None
     try:
@@ -46,9 +53,10 @@ def number(state: State | None) -> float | None:
     if x != x:
         return None
     unit = str(state.attributes.get("unit_of_measurement") or "")
-    factor = {
-        "kW": 1000.0, "MW": 1e6, "Wh": 0.001, "MWh": 1000.0, "L/h": 1 / 60, "m³/h": 1000 / 60, "m³/min": 1000.0, "L/s": 60.0, "mL/s": 0.06,
-    }.get(unit, 1.0)
+    for converter, inside in INSIDE:
+        if unit in converter.VALID_UNITS:
+            return converter.convert(x, unit, inside)
+    factor = 1.0
     if unit[:1] in ("c", "¢") and "/" in unit:
         factor = 0.01
     if unit.endswith("/MWh"):
@@ -74,6 +82,8 @@ class Hub:
         self._asked = ["", 0, 0.0]
         self._swing: list[float] = []
         self._unsub: list = []
+        self.moves: list[dict] = []         # corrections of the statistics still to be written
+        self._waiting: list = []
         self._seen = self._count = 0
         self._reviewed = REVIEW
         self.live_change = False
@@ -86,6 +96,7 @@ class Hub:
         self.asking = data.get("asking", True)
         self._reviewed = data.get("reviewed", 0) if data else REVIEW
         self.new.load(data.get("new"))
+        self.moves = list(data.get("moves", []))
         self._seen = self.engine.closed
         t = await async_get_translations(self.hass, self.hass.config.language, "selector", {DOMAIN})
         self.appliances = {k: v[0] for k, v in APPLIANCES.items()} | NOT_KNOWN
@@ -108,6 +119,8 @@ class Hub:
         ]
         for off in self.new.start():
             self._unsub.insert(0, off)
+        for change in self.moves:           # answers given just before a restart
+            self._plan(change, 60)
         if self._reviewed < REVIEW:
             async def later(_now) -> None:
                 await self.async_review()
@@ -115,6 +128,9 @@ class Hub:
             self._unsub.insert(0, async_call_later(self.hass, REVIEW_DELAY, later))
 
     async def async_stop(self) -> None:
+        for off in self._waiting:
+            off()
+        self._waiting.clear()
         for off in self._unsub[:-1]:
             off()
         if self._unsub and not self.hass.is_stopping:
@@ -122,7 +138,7 @@ class Hub:
         await self._save()
 
     async def _save(self, *_) -> None:
-        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking, "reviewed": self._reviewed, "new": self.new.state()})
+        await self.store.async_save({"engine": self.engine.state(), "asking": self.asking, "reviewed": self._reviewed, "new": self.new.state(), "moves": self.moves})
 
     @callback
     def refresh(self, totals: bool = True) -> None:
@@ -318,13 +334,23 @@ class Hub:
         """The draw was already counted elsewhere: correct the statistics of that hour."""
         if not change or change["call"]["wh"] <= 0:
             return
+        change = {"old": change["old"], "new": change["new"], "call": {k: change["call"][k] for k in ("end", "wh", "cost")}}
+        self.moves.append(change)
+        self._plan(change)
+
+    @callback
+    def _plan(self, change: dict, least: float = 0.0) -> None:
         # short-term statistics are written every five minutes: leave them time to exist
-        wait = max(0.0, change["call"]["end"] + 420 - dt_util.utcnow().timestamp())
+        wait = max(least, change["call"]["end"] + 420 - dt_util.utcnow().timestamp())
 
         async def later(_now) -> None:
+            self._waiting.remove(off)
+            self.moves.remove(change)
             await self._correct(change)
+            await self._save()
 
-        self._unsub.insert(0, async_call_later(self.hass, wait, later))
+        off = async_call_later(self.hass, wait, later)
+        self._waiting.append(off)
 
     async def _correct(self, change: dict) -> None:
         reg, rec = er.async_get(self.hass), get_instance(self.hass)
