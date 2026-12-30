@@ -311,3 +311,18 @@ async def test_a_correction_survives_a_restart(hass, freezer, hub):
         assert await hass.config_entries.async_reload(hub.entry.entry_id)
         await hass.async_block_till_done()
         assert not hub.entry.runtime_data.moves                            # never applied twice
+
+
+async def test_a_price_in_any_currency(hass, hub):
+    """A kWh costs about 30 yen or 40 forints."""
+    flow = hass.config_entries.options
+    r = await flow.async_init(hub.entry.entry_id)
+    field = None
+    while field is None:
+        if r["type"] is FlowResultType.MENU:
+            r = await flow.async_configure(r["flow_id"], {"next_step_id": "costs"})
+        fields = {str(k): v for k, v in r["data_schema"].schema.items()}
+        field = fields.get("fixed_price")
+        if field is None:
+            r = await flow.async_configure(r["flow_id"], {str(k): k.description["suggested_value"] for k in r["data_schema"].schema if (k.description or {}).get("suggested_value") is not None})
+    assert field(38.5) == 38.5

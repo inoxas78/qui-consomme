@@ -68,7 +68,7 @@ def steps(hass: HomeAssistant, now: dict) -> dict[str, vol.Schema]:
         }),
         "costs": vol.Schema({
             opt(CONF_PRICE): _entity("sensor"),
-            opt(CONF_FIXED_PRICE): sel.NumberSelector(sel.NumberSelectorConfig(min=0, max=5, step="any", mode=sel.NumberSelectorMode.BOX)),
+            opt(CONF_FIXED_PRICE): sel.NumberSelector(sel.NumberSelectorConfig(min=0, step="any", mode=sel.NumberSelectorMode.BOX)),
             opt(CONF_IMPORT): _entity("sensor", "energy"),
         }),
         "questions": vol.Schema({
