@@ -29,7 +29,7 @@ Nothing leaves your home: no cloud, no account, no Python dependency.
 
 **To update**: in HACS, open **Qui Consomme** and press **Update** (menu → **Update information** if it does not show yet), restart Home Assistant, then reload the page or close and reopen the app. Your settings, answers and history are kept.
 
-**"Custom element doesn't exist"?** The page was opened while Home Assistant was still starting. Wait for the end of the start, then reload the page, or close and reopen the app.
+**"Custom element doesn't exist"?** The page was opened while Home Assistant was still starting. Wait for the end of the start, then reload the page, or close and reopen the app. Since 0.5.7 the cards are also copied to `www/qui_consomme` and listed in the dashboard resources, so this no longer happens (except with resources written in YAML). Both are removed when you delete the integration.
 
 The setup is a six-screen questionnaire, already filled in from the names of your sensors: meter, measured appliances, clues, costs, questions, then a check. It refuses a sensor used twice or without a value, lists the plugs it could not sort, and tells you what is missing. Change anything later with **Configure**.
 
@@ -148,7 +148,7 @@ The **Share of right guesses** sensor is judged *before* each answer is learnt, 
 
 **Mettre à jour** : dans HACS, ouvrez **Qui Consomme** et appuyez sur **Mettre à jour** (menu → **Mettre à jour les informations** si rien n'apparaît), redémarrez Home Assistant, puis rechargez la page ou fermez et rouvrez l'application. Vos réglages, vos réponses et votre historique sont conservés.
 
-**« Custom element doesn't exist » ?** La page a été ouverte pendant que Home Assistant démarrait. Attendez la fin du démarrage, puis rechargez la page, ou fermez et rouvrez l'application.
+**« Custom element doesn't exist » ?** La page a été ouverte pendant que Home Assistant démarrait. Attendez la fin du démarrage, puis rechargez la page, ou fermez et rouvrez l'application. Depuis la 0.5.7, les cartes sont aussi copiées dans `www/qui_consomme` et ajoutées aux ressources des tableaux de bord : cela n'arrive plus (sauf si vos ressources sont écrites en YAML). Les deux sont retirés quand vous supprimez l'intégration.
 
 L'installation est un questionnaire en six écrans, déjà rempli d'après le nom de vos capteurs : compteur, appareils mesurés, indices, coûts, questions, puis vérification. Il refuse un capteur utilisé deux fois ou sans valeur, liste les prises qu'il n'a pas su ranger et dit ce qui manque. Tout se change ensuite avec **Configurer**.
 

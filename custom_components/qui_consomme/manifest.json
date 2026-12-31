@@ -5,12 +5,12 @@
   "categories": ["energy"],
   "codeowners": ["@inoxas78"],
   "config_flow": true,
-  "dependencies": ["http", "frontend", "recorder"],
+  "dependencies": ["http", "frontend", "lovelace", "recorder"],
   "documentation": "https://github.com/inoxas78/qui-consomme",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/inoxas78/qui-consomme/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.5.6"
+  "version": "0.5.7"
 }

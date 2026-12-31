@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import voluptuous as vol
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -17,6 +15,7 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from .cards import SOURCE, async_install, async_uninstall
 from .const import DOMAIN, MEASURED
 from .hub import Hub
 
@@ -30,7 +29,7 @@ type QuiConsommeEntry = ConfigEntry[Hub]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the cards and register the services."""
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(Path(__file__).parent / "frontend" / "cards.js"), False)]
+        [StaticPathConfig(CARD_URL, str(SOURCE), False)]
     )
     version = (await async_get_integration(hass, DOMAIN)).version
     add_extra_js_url(hass, f"{CARD_URL}?v={version}")
@@ -82,6 +81,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: QuiConsommeEntry) -> boo
     await hub.async_load()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hub.start()
+    await async_install(hass, str((await async_get_integration(hass, DOMAIN)).version))
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
 
@@ -101,3 +101,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: QuiConsommeEntry) -> bo
 
 async def async_remove_entry(hass: HomeAssistant, entry: QuiConsommeEntry) -> None:
     await Hub(hass, entry).store.async_remove()
+    await async_uninstall(hass)

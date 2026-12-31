@@ -468,7 +468,8 @@ let lang = "";
 try { lang = (localStorage.getItem("selectedLanguage") || "").replace(/"/g, "").replace("null", ""); } catch { /* storage may be blocked */ }
 const FR = /^fr/i.test(lang || navigator.language);
 const CARDS = [["qui-consomme-card", Usage, "Qui Consomme", FR ? "Qui utilise l'électricité : camembert, heures, direct" : "Who uses the electricity: donut, hours, live"], ["qui-consomme-draws-card", Draws, FR ? "Qui Consomme : appels" : "Qui Consomme: draws", FR ? "Chaque gros appel, et les réponses qui entraînent l'algorithme" : "Every big draw, and the answers that train the algorithm"], ["qui-consomme-network-card", Network, FR ? "Qui Consomme : réseau" : "Qui Consomme: network", FR ? "Tout ce que le calcul lit, relié comme en vrai" : "Everything the analysis reads, linked as it really is"]];
-for (const [type, , name, description] of CARDS) (window.customCards = window.customCards || []).push({ type, name, description });
+const LISTED = (window.customCards = window.customCards || []);   // this file may be loaded from two addresses
+for (const [type, , name, description] of CARDS) if (!LISTED.some((c) => c.type === type)) LISTED.push({ type, name, description });
 // on older tablets Home Assistant replaces the registry of elements while it starts, and forgets what was there: wait for it
 const declare = (left) => {
   if (left && !customElements.get("home-assistant")) return void setTimeout(declare, 50, left - 1);
